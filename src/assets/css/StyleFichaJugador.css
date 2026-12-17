@@ -1,0 +1,608 @@
+
+/* ======================================================
+   FICHA INDIVIDUAL DEL JUGADOR
+====================================================== */
+
+.player-profile-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.player-profile-modal {
+  width: 100%;
+  max-width: 1000px;
+  max-height: 92vh;
+  background: #fff;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+}
+
+/* CABECERA */
+
+.player-profile-header {
+  padding: 25px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid #e8edf2;
+  background: #fff;
+}
+
+.player-profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.player-profile-avatar {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: #e8f0fe;
+  color: #2456a6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.player-profile-header h2 {
+  margin: 5px 0;
+  color: #202b38;
+  font-size: 24px;
+}
+
+.player-profile-header p {
+  margin: 0;
+  color: #7a8795;
+  font-size: 13px;
+}
+
+.player-profile-close {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 9px;
+  background: #f1f4f7;
+  color: #526170;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.player-profile-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* CONTENIDO */
+
+.player-profile-content {
+  padding: 25px 30px;
+  overflow-y: auto;
+}
+
+.player-profile-section {
+  margin-bottom: 30px;
+}
+
+.player-profile-section:last-child {
+  margin-bottom: 5px;
+}
+
+.player-profile-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.player-profile-section-heading h3 {
+  margin: 0 0 5px;
+  color: #263445;
+  font-size: 17px;
+}
+
+.player-profile-section-heading p {
+  margin: 0;
+  color: #8994a1;
+  font-size: 13px;
+}
+
+/* DATOS DEPORTIVOS */
+
+.player-profile-data-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.player-profile-data {
+  background: #f7f9fb;
+  border: 1px solid #edf0f3;
+  padding: 16px;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.player-profile-data span {
+  color: #8994a1;
+  font-size: 12px;
+}
+
+.player-profile-data strong {
+  color: #293747;
+  font-size: 14px;
+}
+
+.player-profile-observations {
+  margin-top: 14px;
+  background: #f7f9fb;
+  border-left: 3px solid #3974bd;
+  padding: 13px 15px;
+  border-radius: 7px;
+  color: #4b5969;
+  font-size: 13px;
+}
+
+.player-profile-observations p {
+  margin: 7px 0 0;
+}
+
+/* ESTADÍSTICAS */
+
+.player-attendance-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.player-attendance-card {
+  padding: 17px 12px;
+  border-radius: 11px;
+  background: #f7f9fb;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border: 1px solid #edf0f3;
+}
+
+.player-attendance-card span {
+  font-size: 12px;
+  color: #788493;
+}
+
+.player-attendance-card strong {
+  font-size: 25px;
+  color: #263445;
+}
+
+.player-attendance-card.percentage {
+  background: #eff6ff;
+  border-color: #dbeafe;
+}
+
+.player-attendance-card.percentage strong {
+  color: #2563eb;
+}
+
+.player-attendance-card.green strong {
+  color: #16a34a;
+}
+
+.player-attendance-card.red strong {
+  color: #dc2626;
+}
+
+.player-attendance-card.orange strong {
+  color: #d97706;
+}
+
+.player-attendance-card.blue strong {
+  color: #2563eb;
+}
+
+.player-profile-demo-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #8a96a4;
+}
+
+.player-profile-demo-note i {
+  margin-right: 5px;
+}
+
+/* CALENDARIO */
+
+.player-calendar {
+  border: 1px solid #e9edf2;
+  border-radius: 14px;
+  padding: 20px;
+  background: #fff;
+}
+
+.player-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.player-calendar-header h3 {
+  font-size: 17px;
+  color: #263445;
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.player-calendar-header button {
+  width: 35px;
+  height: 35px;
+  border: 1px solid #e7ebf0;
+  background: #fff;
+  border-radius: 8px;
+  color: #536273;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.player-calendar-header button:hover {
+  background: #edf4ff;
+  color: #2563eb;
+  border-color: #c9dcfa;
+}
+
+.player-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.player-calendar-weekday {
+  text-align: center;
+  color: #8994a1;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 0;
+}
+
+.player-calendar-empty {
+  min-height: 55px;
+}
+
+.player-calendar-day {
+  min-height: 55px;
+  border: 1px solid #edf0f3;
+  background: #f8fafc;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #435164;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.player-calendar-day:hover {
+  transform: translateY(-2px);
+  border-color: #94a3b8;
+}
+
+.player-calendar-day.asistio {
+  background: #dcfce7;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.player-calendar-day.falta {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.player-calendar-day.tarde {
+  background: #fef3c7;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.player-calendar-day.justificada {
+  background: #dbeafe;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.player-calendar-day.sin-registro {
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.player-calendar-day.selected {
+  outline: 3px solid #334155;
+  outline-offset: 2px;
+}
+
+.player-calendar-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* LEYENDA */
+
+.player-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #edf0f3;
+}
+
+.player-calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: #667384;
+}
+
+.player-calendar-legend i {
+  width: 11px;
+  height: 11px;
+  display: inline-block;
+  border-radius: 3px;
+}
+
+.player-calendar-legend i.asistio {
+  background: #22c55e;
+}
+
+.player-calendar-legend i.falta {
+  background: #ef4444;
+}
+
+.player-calendar-legend i.tarde {
+  background: #f59e0b;
+}
+
+.player-calendar-legend i.justificada {
+  background: #3b82f6;
+}
+
+.player-calendar-legend i.sin-registro {
+  background: #cbd5e1;
+}
+
+/* DETALLE DEL DÍA */
+
+.player-calendar-detail {
+  margin-top: 18px;
+  padding: 16px;
+  background: #f7f9fb;
+  border: 1px solid #e8edf2;
+  border-radius: 10px;
+}
+
+.player-calendar-detail > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.player-calendar-detail > div span {
+  font-size: 11px;
+  color: #8994a1;
+}
+
+.player-calendar-detail > div strong {
+  color: #263445;
+  font-size: 14px;
+  text-transform: capitalize;
+}
+
+.player-calendar-detail p {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #657384;
+}
+
+.player-attendance-label {
+  display: inline-block;
+  width: fit-content;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.player-attendance-label.asistio {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.player-attendance-label.falta {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.player-attendance-label.tarde {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.player-attendance-label.justificada {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+/* HISTORIAL DE EQUIPOS */
+
+.player-team-history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.player-team-history-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid #edf0f3;
+  border-radius: 10px;
+}
+
+.player-team-history-icon {
+  width: 39px;
+  height: 39px;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-team-history-item > div:nth-child(2) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.player-team-history-item strong {
+  font-size: 13px;
+  color: #293747;
+}
+
+.player-team-history-item span {
+  font-size: 11px;
+  color: #84909d;
+}
+
+/* BOTÓN NOMBRE DEL JUGADOR */
+
+.player-name-button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #263f67;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s;
+}
+
+.player-name-button:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+/* PIE */
+
+.player-profile-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 17px 30px;
+  border-top: 1px solid #e9edf2;
+  background: #fff;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+  .player-profile-overlay {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .player-profile-modal {
+    max-height: 96vh;
+    margin: auto 0;
+  }
+
+  .player-profile-data-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .player-attendance-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .player-profile-header {
+    padding: 18px;
+  }
+
+  .player-profile-content {
+    padding: 18px;
+  }
+
+  .player-profile-heading {
+    gap: 12px;
+  }
+
+  .player-profile-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 21px;
+  }
+
+  .player-profile-header h2 {
+    font-size: 18px;
+  }
+
+  .player-calendar {
+    padding: 12px;
+  }
+
+  .player-calendar-grid {
+    gap: 4px;
+  }
+
+  .player-calendar-day {
+    min-height: 42px;
+    font-size: 12px;
+  }
+
+  .player-calendar-empty {
+    min-height: 42px;
+  }
+
+  .player-calendar-legend {
+    gap: 10px;
+  }
+
+  .player-attendance-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .player-profile-footer {
+    padding: 14px 18px;
+  }
+}

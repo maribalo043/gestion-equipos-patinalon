@@ -1,15 +1,15 @@
 
 import { useState } from 'react'
 import './App.css'
-import Entrenamientos from './pages/Entrenamientos'
+import Entrenamientos from './assets/pages/Entrenamientos'
+import Equipos from './assets/pages/Equipos'
+import Calendario from './assets/pages/Calendario'
 
 const sections = [
   { icon: '🏒', title: 'Entrenamientos', description: 'Organiza y consulta los entrenamientos.' },
-  { icon: '👥', title: 'Jugadores', description: 'Consulta y administra los jugadores.' },
   { icon: '🛡️', title: 'Equipos', description: 'Gestiona equipos y categorías.' },
+  { icon: '⚔️', title: 'Partidos', description: 'Consulta próximos eventos y sesiones.' },
   { icon: '📅', title: 'Calendario', description: 'Consulta próximos eventos y sesiones.' },
-  { icon: '📊', title: 'Estadísticas', description: 'Revisa la evolución de los jugadores.' },
-  { icon: '⚙️', title: 'Configuración', description: 'Personaliza tu aplicación.' },
 ]
 
 function App() {
@@ -18,10 +18,9 @@ function App() {
   const menuItems = [
     { title: 'Inicio', icon: 'bi-house-door' },
     { title: 'Entrenamientos', icon: 'bi-calendar-check' },
-    { title: 'Jugadores', icon: 'bi-people' },
     { title: 'Equipos', icon: 'bi-shield-check' },
+    { title: 'Partidos', icon: 'bi-calendar-event' },
     { title: 'Calendario', icon: 'bi-calendar3' },
-    { title: 'Estadísticas', icon: 'bi-graph-up-arrow' },
   ]
 
   return (
@@ -50,9 +49,8 @@ function App() {
           {menuItems.map((item) => (
             <button
               key={item.title}
-              className={`nav-item ${
-                activeSection === item.title ? 'active' : ''
-              }`}
+              className={`nav-item ${activeSection === item.title ? 'active' : ''
+                }`}
               onClick={() => setActiveSection(item.title)}
             >
               <i className={`bi ${item.icon}`}></i>
@@ -150,9 +148,21 @@ function App() {
           <Entrenamientos />
         )}
 
+        {/* PÁGINA DE EQUIPOS */}
+        {activeSection === 'Equipos' && (
+          <Equipos />
+        )}
+
+        {/* PÁGINA DE CALENDARIO */}
+        {activeSection === 'Calendario' && (
+          <Calendario />
+        )}
+
         {/* SECCIONES PENDIENTES */}
         {activeSection !== 'Inicio' &&
-          activeSection !== 'Entrenamientos' && (
+          activeSection !== 'Entrenamientos' &&
+          activeSection !== 'Equipos' &&
+          activeSection !== 'Calendario' && (
             <section className="section">
               <div className="training-empty">
                 <i className="bi bi-tools"></i>

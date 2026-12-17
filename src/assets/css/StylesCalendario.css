@@ -1,0 +1,912 @@
+
+/* ==========================================
+   CALENDARIO - CD PATINALON
+========================================== */
+
+.calendar-page {
+  width: 100%;
+  color: #252b32;
+}
+
+.calendar-page * {
+  box-sizing: border-box;
+}
+
+/* CABECERA */
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.calendar-header h2 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #20272e;
+}
+
+.calendar-header p {
+  margin: 0;
+  color: #858d95;
+  font-size: 14px;
+}
+
+.calendar-add-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 17px;
+  background: #238b55;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.calendar-add-main:hover {
+  background: #196e42;
+  transform: translateY(-1px);
+}
+
+.calendar-add-main span {
+  font-size: 21px;
+  line-height: 14px;
+}
+
+/* DISTRIBUCIÓN PRINCIPAL */
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 22px;
+  align-items: start;
+}
+
+.calendar-main,
+.calendar-sidebar {
+  background: #ffffff;
+  border: 1px solid #e8ebee;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+}
+
+/* CALENDARIO */
+
+.calendar-main {
+  padding: 22px;
+}
+
+.calendar-month-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.calendar-month-header h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  color: #252b32;
+}
+
+.calendar-navigation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.calendar-navigation button {
+  min-width: 34px;
+  height: 34px;
+  border: 1px solid #e5e9ec;
+  border-radius: 7px;
+  background: white;
+  color: #303941;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.calendar-navigation button:hover {
+  background: #f1f4f2;
+}
+
+.calendar-navigation .calendar-today-button {
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* LEYENDA */
+
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #69727a;
+}
+
+.legend-marker,
+.day-marker,
+.event-type-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.legend-marker {
+  width: 22px;
+  height: 22px;
+  color: white;
+  font-size: 11px;
+}
+
+.match {
+  background: #ee963c;
+}
+
+.training {
+  background: #238b55;
+}
+
+/* CUADRÍCULA */
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid #edf0f2;
+  border-left: 1px solid #edf0f2;
+}
+
+.calendar-weekday {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 39px;
+  background: #f8f9fa;
+  border-right: 1px solid #edf0f2;
+  border-bottom: 1px solid #edf0f2;
+  color: #737d86;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.calendar-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 91px;
+  padding: 10px 4px 7px;
+  border: none;
+  border-right: 1px solid #edf0f2;
+  border-bottom: 1px solid #edf0f2;
+  background: white;
+  color: #343c43;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.calendar-day:not(.empty):hover {
+  background: #f5faf6;
+}
+
+.calendar-day.empty {
+  background: #fafbfc;
+  cursor: default;
+}
+
+.calendar-day.selected {
+  background: #edf7f0;
+  box-shadow: inset 0 0 0 2px #238b55;
+  z-index: 1;
+}
+
+.calendar-day.today .calendar-day-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #252d35;
+  color: white;
+}
+
+.calendar-day-number {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calendar-day-markers {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.day-marker {
+  width: 23px;
+  height: 23px;
+  color: white;
+  font-size: 11px;
+}
+
+.day-extra {
+  display: flex;
+  align-items: center;
+  color: #727c84;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* PANEL LATERAL */
+
+.calendar-sidebar {
+  padding: 21px;
+  min-height: 350px;
+}
+
+.calendar-selected-date {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.calendar-sidebar-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #8a939b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.calendar-selected-date h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  text-transform: capitalize;
+  color: #252b32;
+}
+
+.calendar-events-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0 16px;
+}
+
+.calendar-events-header h4 {
+  margin: 0;
+  font-size: 15px;
+  color: #303840;
+}
+
+.calendar-events-header > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #edf3ef;
+  color: #238b55;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* SIN EVENTOS */
+
+.calendar-no-events {
+  padding: 20px 8px;
+  text-align: center;
+}
+
+.calendar-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 13px;
+  border-radius: 50%;
+  background: #eff5f0;
+  color: #238b55;
+  font-size: 27px;
+}
+
+.calendar-no-events h4 {
+  margin: 0 0 7px;
+  font-size: 15px;
+  color: #303840;
+}
+
+.calendar-no-events p {
+  margin: 0 auto 17px;
+  max-width: 230px;
+  color: #8a939b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.calendar-no-events button,
+.calendar-add-secondary {
+  border: 1px solid #238b55;
+  border-radius: 7px;
+  padding: 9px 13px;
+  background: white;
+  color: #238b55;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.calendar-no-events button:hover,
+.calendar-add-secondary:hover {
+  background: #238b55;
+  color: white;
+}
+
+/* TARJETAS DE EVENTOS */
+
+.calendar-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calendar-event-card {
+  padding: 14px;
+  border: 1px solid #e9edef;
+  border-left: 4px solid #238b55;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.calendar-event-card.partido {
+  border-left-color: #ee963c;
+}
+
+.calendar-event-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.calendar-event-type {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #737d85;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.event-type-marker {
+  width: 23px;
+  height: 23px;
+  color: white;
+  font-size: 11px;
+}
+
+.calendar-delete-event {
+  border: none;
+  background: transparent;
+  color: #a0a8ae;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.calendar-delete-event:hover {
+  color: #d34b4b;
+}
+
+.calendar-event-hour {
+  margin-bottom: 5px;
+  color: #238b55;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.calendar-event-card.partido .calendar-event-hour {
+  color: #d98529;
+}
+
+.calendar-event-card h4 {
+  margin: 0 0 9px;
+  color: #303840;
+  font-size: 15px;
+}
+
+.calendar-event-detail {
+  margin: 5px 0;
+  color: #7d878f;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.calendar-event-detail strong {
+  color: #535e66;
+}
+
+.calendar-event-description {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid #edf0f2;
+  color: #747e86;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.calendar-add-secondary {
+  width: 100%;
+}
+
+/* ==========================================
+   MODAL
+========================================== */
+
+.calendar-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 22, 28, 0.58);
+  overflow-y: auto;
+}
+
+.calendar-modal {
+  width: 100%;
+  max-width: 490px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 25px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.calendar-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 23px;
+}
+
+.calendar-modal-header h3 {
+  margin: 0 0 6px;
+  color: #252d35;
+  font-size: 20px;
+}
+
+.calendar-modal-header p {
+  margin: 0;
+  color: #87919a;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.calendar-modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: #f1f3f4;
+  color: #68727a;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* ==========================================
+   FORMULARIO
+========================================== */
+
+.calendar-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 17px;
+}
+
+.calendar-form-group > label {
+  color: #46515a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* IMPORTANTE:
+   Los campos normales no deben afectar a los checkbox
+   ni a los radio del selector de equipos.
+*/
+
+.calendar-form-group > input,
+.calendar-form-group > textarea {
+  width: 100%;
+  border: 1px solid #dfe4e7;
+  border-radius: 7px;
+  padding: 11px 12px;
+  background: white;
+  color: #303840;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.calendar-form-group > input:focus,
+.calendar-form-group > textarea:focus {
+  border-color: #238b55;
+  box-shadow: 0 0 0 3px rgba(35, 139, 85, 0.1);
+}
+
+.calendar-form-group > textarea {
+  resize: vertical;
+}
+
+/* SELECTOR DE TIPO */
+
+.calendar-type-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.calendar-type-selector button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 7px;
+  border: 1px solid #e2e7e9;
+  border-radius: 7px;
+  background: white;
+  color: #68727a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-type-selector button.active.training-option {
+  border-color: #238b55;
+  background: #eff8f2;
+  color: #238b55;
+}
+
+.calendar-type-selector button.active.match-option {
+  border-color: #ee963c;
+  background: #fff7ed;
+  color: #d98529;
+}
+
+/* ==========================================
+   SELECTOR DE EQUIPOS
+========================================== */
+
+.calendar-team-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  width: 100%;
+  margin-top: 3px;
+}
+
+/* Cada equipo */
+
+.calendar-team-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 47px;
+  padding: 10px 12px;
+  border: 1px solid #dfe5e8;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Checkbox y radio: tamaño independiente */
+
+.calendar-team-option input[type="checkbox"],
+.calendar-team-option input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid #b8c2c8;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+
+/* Radio circular para partidos */
+
+.calendar-team-option input[type="radio"] {
+  border-radius: 50%;
+}
+
+/* Marca interior */
+
+.calendar-team-option input[type="checkbox"]::before {
+  content: "✓";
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  transform: scale(0);
+  transition: transform 0.12s ease;
+}
+
+.calendar-team-option input[type="radio"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: white;
+  transform: scale(0);
+  transition: transform 0.12s ease;
+}
+
+/* Checkbox seleccionado */
+
+.calendar-team-option input[type="checkbox"]:checked {
+  background: #238b55;
+  border-color: #238b55;
+}
+
+.calendar-team-option input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+
+/* Radio seleccionado */
+
+.calendar-team-option input[type="radio"]:checked {
+  background: #ee963c;
+  border-color: #ee963c;
+}
+
+.calendar-team-option input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+
+/* Nombre del equipo */
+
+.calendar-team-option-name {
+  flex: 1;
+  min-width: 0;
+  color: #46515a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Ocultar el indicador adicional */
+
+.calendar-team-option-check {
+  display: none;
+}
+
+/* Equipo seleccionado en entrenamiento */
+
+.calendar-team-option:has(input[type="checkbox"]:checked) {
+  border-color: #238b55;
+  background: #eff8f2;
+}
+
+.calendar-team-option:has(input[type="checkbox"]:checked) .calendar-team-option-name {
+  color: #238b55;
+}
+
+/* Equipo seleccionado en partido */
+
+.calendar-team-option:has(input[type="radio"]:checked) {
+  border-color: #ee963c;
+  background: #fff7ed;
+}
+
+.calendar-team-option:has(input[type="radio"]:checked) .calendar-team-option-name {
+  color: #d98529;
+}
+
+/* Hover */
+
+.calendar-team-option:hover {
+  border-color: #aebbb4;
+  background: #f8faf9;
+}
+
+.calendar-team-option:has(input[type="checkbox"]:checked):hover {
+  border-color: #238b55;
+  background: #e5f4e9;
+}
+
+.calendar-team-option:has(input[type="radio"]:checked):hover {
+  border-color: #ee963c;
+  background: #fff1df;
+}
+
+/* Texto de ayuda */
+
+.calendar-form-group > small {
+  display: block;
+  margin-top: 3px;
+  color: #89939a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   BOTONES MODAL
+========================================== */
+
+.calendar-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 17px;
+  border-top: 1px solid #edf0f2;
+}
+
+.calendar-modal-actions button {
+  border: none;
+  border-radius: 7px;
+  padding: 11px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-cancel-button {
+  background: #f0f2f3;
+  color: #606b73;
+}
+
+.calendar-save-button {
+  background: #238b55;
+  color: white;
+}
+
+.calendar-save-button:hover {
+  background: #196e42;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1100px) {
+  .calendar-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 15px;
+  }
+
+  .calendar-main {
+    padding: 16px;
+  }
+
+  .calendar-sidebar {
+    padding: 17px;
+  }
+
+  .calendar-day {
+    min-height: 78px;
+  }
+}
+
+@media (max-width: 850px) {
+  .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-sidebar {
+    min-height: auto;
+  }
+
+  .calendar-day {
+    min-height: 85px;
+  }
+}
+
+@media (max-width: 550px) {
+  .calendar-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .calendar-header h2 {
+    font-size: 23px;
+  }
+
+  .calendar-add-main {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .calendar-main {
+    padding: 10px;
+  }
+
+  .calendar-month-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .calendar-month-header h3 {
+    font-size: 19px;
+  }
+
+  .calendar-day {
+    min-height: 65px;
+    padding: 7px 2px;
+  }
+
+  .calendar-day-number {
+    font-size: 11px;
+  }
+
+  .day-marker {
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+  }
+
+  .calendar-day-markers {
+    gap: 2px;
+    margin-top: 7px;
+  }
+
+  .calendar-legend {
+    gap: 13px;
+  }
+
+  .calendar-modal {
+    padding: 18px;
+  }
+
+  .calendar-team-selector {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-team-option {
+    min-height: 44px;
+  }
+}
