@@ -1,0 +1,1707 @@
+
+/* =========================================
+   CONFIGURACIÓN GENERAL
+========================================= */
+
+.app {
+  min-height: 100vh;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  width: 250px;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  background: #171d23;
+  color: white;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 55px;
+}
+
+.brand-logo {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brand h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.brand span {
+  color: #a5adb5;
+  font-size: 11px;
+}
+
+.menu-label {
+  margin-bottom: 15px;
+  color: #818b94;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nav-item {
+  width: 100%;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #c3cbd2;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-item i {
+  width: 22px;
+  flex-shrink: 0;
+  font-size: 19px;
+  text-align: center;
+}
+
+.nav-item:hover {
+  background: #29323b;
+  color: white;
+}
+
+.nav-item.active {
+  background: #d92332;
+  color: white;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-top: 1px solid #303941;
+  font-size: 12px;
+}
+
+.sidebar-footer small {
+  color: #929ba3;
+}
+
+/* =========================================
+   CONTENIDO PRINCIPAL
+========================================= */
+
+.main-content {
+  min-height: 100vh;
+  margin-left: 250px;
+  padding: 32px 42px;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  margin-bottom: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.topbar-subtitle {
+  color: #87919a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.topbar h1 {
+  margin-top: 5px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.user-avatar {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e5e9ed;
+  color: #29323b;
+  font-weight: 700;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.user-info span {
+  color: #87919a;
+  font-size: 11px;
+}
+
+/* =========================================
+   BIENVENIDA
+========================================= */
+
+.welcome-section {
+  position: relative;
+  min-height: 190px;
+  padding: 35px 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #c91f30, #e12b3b 65%, #ed3948);
+  color: white;
+}
+
+.welcome-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  opacity: 0.8;
+}
+
+.welcome-section h2 {
+  margin: 12px 0;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.welcome-section p {
+  max-width: 500px;
+  font-size: 13px;
+  line-height: 1.7;
+  opacity: 0.9;
+}
+
+.welcome-icon {
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.welcome-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* =========================================
+   DASHBOARD
+========================================= */
+
+.section {
+  margin-top: 38px;
+}
+
+.section-heading {
+  margin-bottom: 22px;
+}
+
+.section-heading h2 {
+  margin-bottom: 7px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.section-heading p {
+  color: #87919a;
+  font-size: 12px;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-card {
+  min-height: 175px;
+  padding: 23px;
+  border: 1px solid #e9ecef;
+  border-radius: 13px;
+  background: white;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-3px);
+  border-color: #d9dfe4;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+}
+
+.card-icon {
+  width: 43px;
+  height: 43px;
+  margin-bottom: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #f4f5f6;
+  color: #d92332;
+  font-size: 21px;
+}
+
+.card-icon i {
+  font-size: 22px;
+}
+
+.dashboard-card h3 {
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dashboard-card p {
+  color: #87919a;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.app-footer {
+  margin-top: auto;
+  padding-top: 35px;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  color: #929ba3;
+  font-size: 10px;
+}
+
+/* =========================================
+   ENTRENAMIENTOS
+========================================= */
+
+.trainings-page {
+  padding: 10px 0 30px;
+}
+
+.page-eyebrow {
+  color: #299b61;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.trainings-heading {
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.trainings-heading h2 {
+  margin: 8px 0;
+  color: #202a32;
+  font-size: 27px;
+}
+
+.trainings-heading p,
+.training-list-heading p {
+  margin: 0;
+  color: #84909a;
+  font-size: 14px;
+}
+
+/* BOTÓN CREAR */
+
+.training-create-button {
+  padding: 12px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: none;
+  border-radius: 8px;
+  background: #238b55;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.training-create-button:hover {
+  background: #187447;
+  transform: translateY(-2px);
+}
+
+.training-create-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* ESTADÍSTICAS */
+
+.training-stats {
+  margin-bottom: 30px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.training-stat-card {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid #e9edf0;
+  border-radius: 12px;
+  background: white;
+}
+
+.training-stat-icon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.training-stat-icon.blue {
+  background: #eaf2ff;
+  color: #3978c7;
+}
+
+.training-stat-icon.green {
+  background: #e8f7ef;
+  color: #299b61;
+}
+
+.training-stat-icon.orange {
+  background: #fff3e5;
+  color: #e59a35;
+}
+
+.training-stat-card span {
+  display: block;
+  margin-bottom: 5px;
+  color: #84909a;
+  font-size: 13px;
+}
+
+.training-stat-card strong {
+  color: #202a32;
+  font-size: 25px;
+}
+
+/* LISTADO Y FILTROS */
+
+.training-list-section {
+  padding: 24px;
+  border: 1px solid #e9edf0;
+  border-radius: 12px;
+  background: white;
+}
+
+.training-list-heading {
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.training-list-heading h3 {
+  margin: 0 0 7px;
+  color: #202a32;
+  font-size: 18px;
+}
+
+.training-count {
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #edf5f0;
+  color: #238b55;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.training-filters {
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: 1fr 190px 190px;
+  gap: 12px;
+}
+
+.training-search {
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e2e7eb;
+  border-radius: 8px;
+  color: #84909a;
+}
+
+.training-search input {
+  width: 100%;
+  padding: 11px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+}
+
+.training-filters select {
+  padding: 11px;
+  border: 1px solid #e2e7eb;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  color: #4e5962;
+  font-size: 13px;
+}
+
+/* TARJETAS DE ENTRENAMIENTO */
+
+.training-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.training-item {
+  padding: 20px 4px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.training-item:last-child {
+  border-bottom: none;
+}
+
+.training-date-icon {
+  min-width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #edf5f0;
+  color: #238b55;
+  font-size: 20px;
+}
+
+.training-information {
+  min-width: 0;
+  flex: 1;
+}
+
+.training-title-row {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.training-title-row h4 {
+  margin: 0;
+  color: #202a32;
+  font-size: 15px;
+}
+
+.training-information > p {
+  margin: 0 0 10px;
+  color: #84909a;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.training-information > p i,
+.training-details i {
+  margin-right: 7px;
+}
+
+.training-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.training-details span {
+  color: #687681;
+  font-size: 12px;
+}
+
+/* ESTADOS */
+
+.training-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.training-status.completed {
+  background: #e8f7ef;
+  color: #258b56;
+}
+
+.training-status.scheduled {
+  background: #fff3e5;
+  color: #c17d24;
+}
+
+.training-status.cancelled {
+  background: #fff0ef;
+  color: #c34236;
+}
+
+/* BOTÓN CONSULTAR */
+
+.training-view-button {
+  width: 35px;
+  height: 35px;
+  border: 1px solid #e5e9ec;
+  border-radius: 8px;
+  background: white;
+  color: #687681;
+  cursor: pointer;
+}
+
+.training-view-button:hover {
+  background: #edf5f0;
+  color: #238b55;
+}
+
+/* LISTADO VACÍO */
+
+.training-empty {
+  padding: 45px 15px;
+  color: #84909a;
+  text-align: center;
+}
+
+.training-empty i {
+  font-size: 35px;
+}
+
+.training-empty h4 {
+  margin: 12px 0 7px;
+  color: #35414a;
+}
+
+.training-empty p {
+  font-size: 13px;
+}
+
+/* =========================================
+   FICHA DETALLADA DEL ENTRENAMIENTO
+========================================= */
+
+.training-session-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  animation: sessionFadeIn 0.25s ease;
+}
+
+.training-session-detail-header {
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.training-session-detail-header h2 {
+  margin: 8px 0;
+  color: #202a32;
+  font-size: 25px;
+}
+
+.training-session-detail-header p {
+  margin: 0;
+  color: #84909a;
+  font-size: 13px;
+}
+
+/* INFORMACIÓN DE LA SESIÓN */
+
+.training-session-info {
+  padding: 25px;
+  border: 1px solid #e9edf0;
+  border-radius: 13px;
+  background: white;
+}
+
+.training-session-info-heading {
+  margin-bottom: 22px;
+}
+
+.training-session-info-heading > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.training-session-info-heading h3 {
+  margin: 0;
+  color: #202a32;
+  font-size: 20px;
+}
+
+.training-session-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.training-session-info-grid > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.training-session-info-grid > div > i {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #edf5f0;
+  color: #238b55;
+  font-size: 18px;
+}
+
+.training-session-info-grid > div > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.training-session-info-grid small {
+  color: #84909a;
+  font-size: 11px;
+}
+
+.training-session-info-grid strong {
+  color: #35414a;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.training-session-text {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f2;
+}
+
+.training-session-text h4 {
+  margin: 0 0 8px;
+  color: #35414a;
+  font-size: 13px;
+}
+
+.training-session-text p {
+  margin: 0;
+  color: #687681;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* MEDIA GENERAL DE LA SESIÓN */
+
+.training-session-average {
+  padding: 22px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid #ccebd9;
+  border-radius: 13px;
+  background: #eff9f3;
+}
+
+.training-session-average span {
+  display: block;
+  margin-bottom: 7px;
+  color: #47745b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.training-session-average strong {
+  color: #218c58;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.training-session-average strong small {
+  color: #6a9c7d;
+  font-size: 15px;
+}
+
+.training-session-average p {
+  margin: 9px 0 0;
+  color: #718b7b;
+  font-size: 11px;
+}
+
+.training-session-average > i {
+  font-size: 42px;
+  color: #65ae83;
+}
+
+/* SECCIÓN DE ASISTENCIA */
+
+.training-attendance-section {
+  padding: 24px;
+  border: 1px solid #e9edf0;
+  border-radius: 13px;
+  background: white;
+}
+
+.training-attendance-section > .training-list-heading {
+  margin-bottom: 25px;
+}
+
+/* CATEGORÍAS */
+
+.training-category-attendance {
+  margin-bottom: 28px;
+}
+
+.training-category-attendance:last-child {
+  margin-bottom: 0;
+}
+
+.training-category-attendance-header {
+  margin-bottom: 15px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-left: 4px solid #238b55;
+  border-radius: 7px;
+  background: #f0f7f3;
+}
+
+.training-category-attendance-header h3 {
+  margin: 0;
+  color: #245c3e;
+  font-size: 15px;
+}
+
+.training-category-attendance-header span {
+  color: #648573;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.training-empty-category {
+  padding: 20px;
+  color: #84909a;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* TARJETA DE CADA JUGADOR */
+
+.training-player-evaluation {
+  margin-bottom: 15px;
+  padding: 19px;
+  border: 1px solid #e8edf0;
+  border-radius: 11px;
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.training-player-evaluation:last-child {
+  margin-bottom: 0;
+}
+
+.training-player-evaluation:hover {
+  border-color: #d4e5da;
+  box-shadow: 0 3px 12px rgba(28, 91, 56, 0.04);
+}
+
+/* IDENTIDAD DEL JUGADOR */
+
+.training-player-header {
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.training-player-identity {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.training-player-avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf3ed;
+  color: #238b55;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.training-player-identity > div:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.training-player-identity strong {
+  color: #293640;
+  font-size: 14px;
+}
+
+.training-player-identity small {
+  color: #84909a;
+  font-size: 11px;
+}
+
+.training-player-average {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.training-player-average small {
+  color: #84909a;
+  font-size: 10px;
+}
+
+.training-player-average strong {
+  color: #238b55;
+  font-size: 19px;
+}
+
+.training-player-average strong span {
+  color: #98a39c;
+  font-size: 11px;
+}
+
+/* ESTADO DE ASISTENCIA */
+
+.training-player-attendance {
+  padding: 15px 0;
+  border-top: 1px solid #edf0f2;
+}
+
+.training-player-attendance > label {
+  display: block;
+  margin-bottom: 11px;
+  color: #52606b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.training-attendance-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.attendance-option {
+  padding: 8px 12px;
+  border: 1px solid #dfe5e9;
+  border-radius: 7px;
+  background: #fff;
+  color: #65717b;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.attendance-option:hover {
+  border-color: #aab8c2;
+  background: #f7f9fa;
+}
+
+.attendance-option.active.asistió {
+  border-color: #218c58;
+  background: #e8f7ef;
+  color: #218c58;
+}
+
+.attendance-option.active.llegó-tarde {
+  border-color: #d69a32;
+  background: #fff5e3;
+  color: #ad741b;
+}
+
+.attendance-option.active.no-vino {
+  border-color: #d65b54;
+  background: #fff0ef;
+  color: #c34236;
+}
+
+.attendance-option.active.no-convocado {
+  border-color: #7b8794;
+  background: #edf0f3;
+  color: #59636e;
+}
+
+/* VALORACIONES */
+
+.training-player-ratings {
+  padding-top: 16px;
+  border-top: 1px solid #edf0f2;
+}
+
+.training-player-ratings h4 {
+  margin: 0 0 15px;
+  color: #35414a;
+  font-size: 13px;
+}
+
+.training-rating-row {
+  min-height: 58px;
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid #f0f2f4;
+}
+
+.training-rating-row:last-child {
+  border-bottom: none;
+}
+
+.training-rating-description {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.training-rating-description strong {
+  color: #35414a;
+  font-size: 12px;
+}
+
+.training-rating-description small {
+  color: #84909a;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.training-rating-buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.rating-button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #dfe5e9;
+  border-radius: 7px;
+  background: white;
+  color: #66737e;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.rating-button:hover {
+  border-color: #238b55;
+  background: #f0f7f3;
+  color: #238b55;
+}
+
+.rating-button.selected {
+  border-color: #238b55;
+  background: #238b55;
+  color: white;
+  box-shadow: 0 2px 6px rgba(35, 139, 85, 0.2);
+}
+
+/* MENSAJE SIN VALORACIÓN */
+
+.training-player-no-rating {
+  margin: 0;
+  padding: 13px;
+  border-radius: 7px;
+  background: #f7f8f9;
+  color: #87919a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   MODAL DE ENTRENAMIENTOS
+========================================= */
+
+.training-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  animation: modalFadeIn 0.2s ease;
+}
+
+.training-modal {
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+  animation: modalSlideIn 0.25s ease;
+}
+
+/* CABECERA DEL MODAL */
+
+.training-modal-header {
+  padding: 25px 30px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #e8edf2;
+  background: white;
+}
+
+.training-modal-header h2 {
+  margin: 8px 0 5px;
+  color: #17212b;
+  font-size: 23px;
+}
+
+.training-modal-header p {
+  margin: 0;
+  color: #7b8794;
+  font-size: 14px;
+}
+
+.training-modal-close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: #f1f3f5;
+  color: #59636e;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.training-modal-close:hover {
+  background: #e3e7eb;
+  color: #17212b;
+}
+
+/* FORMULARIO */
+
+.training-modal form {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.training-form-content {
+  padding: 25px 30px;
+  overflow-y: auto;
+}
+
+.training-form-content h3 {
+  margin: 8px 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e9edf1;
+  color: #263746;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.training-form-content h3:not(:first-child) {
+  margin-top: 30px;
+}
+
+/* CAMPOS DEL FORMULARIO */
+
+.training-form-group {
+  min-width: 0;
+  margin-bottom: 19px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.training-form-group > label {
+  color: #374554;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.training-form-group input:not([type="checkbox"]),
+.training-form-group select,
+.training-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dce2e8;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  color: #253342;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.training-form-group input:focus,
+.training-form-group select:focus,
+.training-form-group textarea:focus {
+  border-color: #3182ce;
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.12);
+}
+
+.training-form-group textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.training-form-group small {
+  color: #87929d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* FILAS DE DOS COLUMNAS */
+
+.training-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* SELECTOR DE CATEGORÍAS */
+
+.training-category-selector {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border: 1px solid #dce2e8;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.training-category-option {
+  margin: 0;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e1e7ed;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.training-category-option:hover {
+  border-color: #3182ce;
+  background: #f0f7ff;
+}
+
+.training-category-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #218c58;
+  cursor: pointer;
+}
+
+.training-category-option span {
+  color: #374554;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ERRORES */
+
+.training-form-error {
+  margin-bottom: 15px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+/* PIE DEL MODAL */
+
+.training-modal-footer {
+  padding: 18px 30px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid #e8edf2;
+  background: #fafbfc;
+}
+
+.training-cancel-button,
+.training-save-button {
+  padding: 11px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.training-cancel-button {
+  background: #edf0f3;
+  color: #45515e;
+}
+
+.training-cancel-button:hover {
+  background: #dfe4e9;
+}
+
+.training-save-button {
+  background: #218c58;
+  color: white;
+}
+
+.training-save-button:hover {
+  background: #187447;
+  transform: translateY(-1px);
+}
+
+/* =========================================
+   ANIMACIONES
+========================================= */
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sessionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   RESPONSIVE: TABLETS
+========================================= */
+
+@media (max-width: 1050px) {
+  .main-content {
+    padding: 28px;
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .welcome-icon {
+    width: 90px;
+    height: 90px;
+  }
+
+  .training-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .training-search {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =========================================
+   RESPONSIVE: MÓVILES
+========================================= */
+
+@media (max-width: 650px) {
+  .sidebar {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 68px;
+    padding: 7px 8px;
+    flex-direction: row;
+    justify-content: center;
+    border-top: 1px solid #303941;
+  }
+
+  .brand,
+  .menu-label,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .navigation {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .nav-item {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+    padding: 9px 3px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 8px;
+    font-size: 17px;
+  }
+
+  .nav-item i {
+    width: auto;
+    font-size: 19px;
+  }
+
+  .nav-item span {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: 22px 17px 95px;
+  }
+
+  .topbar {
+    margin-bottom: 24px;
+  }
+
+  .topbar h1 {
+    font-size: 22px;
+  }
+
+  .user-info {
+    display: none;
+  }
+
+  .welcome-section {
+    min-height: 175px;
+    padding: 25px 22px;
+  }
+
+  .welcome-section h2 {
+    font-size: 25px;
+  }
+
+  .welcome-section p {
+    max-width: 260px;
+    font-size: 12px;
+  }
+
+  .welcome-icon {
+    width: 70px;
+    height: 70px;
+  }
+
+  .section {
+    margin-top: 30px;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dashboard-card {
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .card-icon {
+    margin-bottom: 12px;
+  }
+
+  .app-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 9px;
+  }
+
+  /* ENTRENAMIENTOS */
+
+  .trainings-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .training-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .training-list-section {
+    padding: 16px;
+  }
+
+  .training-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .training-search {
+    grid-column: auto;
+  }
+
+  .training-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .training-item {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .training-details {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  /* FICHA DEL ENTRENAMIENTO */
+
+  .training-session-detail-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .training-session-info {
+    padding: 18px;
+  }
+
+  .training-session-info-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .training-session-average {
+    padding: 18px;
+  }
+
+  .training-session-average strong {
+    font-size: 29px;
+  }
+
+  .training-session-average > i {
+    font-size: 32px;
+  }
+
+  .training-attendance-section {
+    padding: 15px;
+  }
+
+  .training-player-evaluation {
+    padding: 14px;
+  }
+
+  .training-attendance-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .attendance-option {
+    min-height: 36px;
+    padding: 8px 5px;
+    text-align: center;
+  }
+
+  .training-rating-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .training-rating-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .rating-button {
+    width: 38px;
+    height: 36px;
+  }
+
+  /* MODAL */
+
+  .training-modal-overlay {
+    padding: 10px;
+  }
+
+  .training-modal {
+    max-height: 95vh;
+  }
+
+  .training-modal-header,
+  .training-form-content {
+    padding: 20px;
+  }
+
+  .training-modal-footer {
+    padding: 15px 20px;
+  }
+
+  .training-form-row,
+  .training-category-selector {
+    grid-template-columns: 1fr;
+  }
+
+  .training-modal-footer button {
+    flex: 1;
+  }
+}
+
+/* =========================================
+   RESPONSIVE: MÓVILES PEQUEÑOS
+========================================= */
+
+@media (max-width: 380px) {
+  .main-content {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .welcome-section {
+    padding: 20px 16px;
+  }
+
+  .welcome-section h2 {
+    font-size: 22px;
+  }
+
+  .welcome-icon {
+    width: 55px;
+    height: 55px;
+  }
+
+  .nav-item span {
+    font-size: 8px;
+  }
+
+  .training-player-header {
+    align-items: flex-start;
+  }
+
+  .training-player-average strong {
+    font-size: 16px;
+  }
+
+  .training-session-detail-header h2 {
+    font-size: 21px;
+  }
+}
