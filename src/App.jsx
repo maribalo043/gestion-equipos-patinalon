@@ -4,6 +4,7 @@ import './App.css'
 import Entrenamientos from './assets/pages/Entrenamientos'
 import Equipos from './assets/pages/Equipos'
 import Calendario from './assets/pages/Calendario'
+import Partidos from './assets/pages/Partidos.jsx'
 
 const sections = [
   { icon: '🏒', title: 'Entrenamientos', description: 'Organiza y consulta los entrenamientos.' },
@@ -151,6 +152,10 @@ function App() {
         {/* PÁGINA DE EQUIPOS */}
         {activeSection === 'Equipos' && (
           <Equipos />
+        )}
+        {/* PÁGINA DE PARTIDOS */}
+        {activeSection === 'Partidos' && (
+          <Partidos />
         )}
 
         {/* PÁGINA DE CALENDARIO */}
