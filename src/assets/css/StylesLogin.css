@@ -174,3 +174,22 @@
     padding: 28px 22px;
   }
 }
+
+
+.login-logo {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.login-logo img {
+  width: 75%;
+  height: 75%;
+  object-fit: contain;
+  display: block;
+}

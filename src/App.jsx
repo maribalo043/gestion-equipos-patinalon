@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import './App.css'
 
+import escudoPatinalon from './assets/images/EscudoPatinalon.png'
 import Login from './assets/pages/Login'
 import Entrenamientos from './assets/pages/Entrenamientos'
 import Equipos from './assets/pages/Equipos'
@@ -75,9 +76,8 @@ function App() {
           {menuItems.map(item => (
             <button
               key={item.title}
-              className={`nav-item ${
-                activeSection === item.title ? 'active' : ''
-              }`}
+              className={`nav-item ${activeSection === item.title ? 'active' : ''
+                }`}
               onClick={() => setActiveSection(item.title)}
             >
               <i className={`bi ${item.icon}`}></i>
