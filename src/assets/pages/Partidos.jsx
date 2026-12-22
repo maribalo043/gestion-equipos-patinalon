@@ -1,6 +1,6 @@
 
 import { useMemo, useState } from 'react'
-import '../css/Stylepartidos.css'
+import '../css/StylePartidos.css'
 
 // ======================================================
 // DATOS PROVISIONALES
