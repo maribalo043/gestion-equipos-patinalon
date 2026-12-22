@@ -1,19 +1,38 @@
 
 import { useState } from 'react'
 import './App.css'
+
+import Login from './assets/pages/Login'
 import Entrenamientos from './assets/pages/Entrenamientos'
 import Equipos from './assets/pages/Equipos'
 import Calendario from './assets/pages/Calendario'
 import Partidos from './assets/pages/Partidos.jsx'
 
 const sections = [
-  { icon: '🏒', title: 'Entrenamientos', description: 'Organiza y consulta los entrenamientos.' },
-  { icon: '🛡️', title: 'Equipos', description: 'Gestiona equipos y categorías.' },
-  { icon: '⚔️', title: 'Partidos', description: 'Consulta próximos eventos y sesiones.' },
-  { icon: '📅', title: 'Calendario', description: 'Consulta próximos eventos y sesiones.' },
+  {
+    icon: '🏒',
+    title: 'Entrenamientos',
+    description: 'Organiza y consulta los entrenamientos.',
+  },
+  {
+    icon: '🛡️',
+    title: 'Equipos',
+    description: 'Gestiona equipos y categorías.',
+  },
+  {
+    icon: '⚔️',
+    title: 'Partidos',
+    description: 'Consulta próximos eventos y sesiones.',
+  },
+  {
+    icon: '📅',
+    title: 'Calendario',
+    description: 'Consulta próximos eventos y sesiones.',
+  },
 ]
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [activeSection, setActiveSection] = useState('Inicio')
 
   const menuItems = [
@@ -23,6 +42,10 @@ function App() {
     { title: 'Partidos', icon: 'bi-calendar-event' },
     { title: 'Calendario', icon: 'bi-calendar3' },
   ]
+
+  if (!isLoggedIn) {
+    return <Login onLogin={() => setIsLoggedIn(true)} />
+  }
 
   return (
     <div className="app">
@@ -44,14 +67,17 @@ function App() {
           </div>
         </div>
 
-        <div className="menu-label">MENÚ PRINCIPAL</div>
+        <div className="menu-label">
+          MENÚ PRINCIPAL
+        </div>
 
         <nav className="navigation">
-          {menuItems.map((item) => (
+          {menuItems.map(item => (
             <button
               key={item.title}
-              className={`nav-item ${activeSection === item.title ? 'active' : ''
-                }`}
+              className={`nav-item ${
+                activeSection === item.title ? 'active' : ''
+              }`}
               onClick={() => setActiveSection(item.title)}
             >
               <i className={`bi ${item.icon}`}></i>
@@ -70,11 +96,13 @@ function App() {
       {/* CONTENIDO PRINCIPAL */}
       <main className="main-content">
 
-        {/* CABECERA */}
         <header className="topbar">
 
           <div>
-            <span className="topbar-subtitle">PANEL DE CONTROL</span>
+            <span className="topbar-subtitle">
+              PANEL DE CONTROL
+            </span>
+
             <h1>{activeSection}</h1>
           </div>
 
@@ -89,14 +117,18 @@ function App() {
 
         </header>
 
-        {/* PÁGINA DE INICIO */}
+        {/* INICIO */}
         {activeSection === 'Inicio' && (
           <>
             <section className="welcome-section">
 
               <div>
-                <span className="welcome-tag">CD PATINALON</span>
+                <span className="welcome-tag">
+                  CD PATINALON
+                </span>
+
                 <h2>¡Bienvenido!</h2>
+
                 <p>
                   Gestiona tus equipos y organiza los entrenamientos
                   desde un único lugar.
@@ -117,19 +149,24 @@ function App() {
               <div className="section-heading">
                 <div>
                   <h2>Tu espacio de trabajo</h2>
-                  <p>Accede rápidamente a las diferentes secciones.</p>
+                  <p>
+                    Accede rápidamente a las diferentes secciones.
+                  </p>
                 </div>
               </div>
 
               <div className="cards-grid">
-                {sections.map((section) => (
+                {sections.map(section => (
                   <article
                     className="dashboard-card"
                     key={section.title}
                     onClick={() => setActiveSection(section.title)}
                     style={{ cursor: 'pointer' }}
                   >
-                    <div className="card-icon">{section.icon}</div>
+                    <div className="card-icon">
+                      {section.icon}
+                    </div>
+
                     <h3>{section.title}</h3>
                     <p>{section.description}</p>
                   </article>
@@ -144,40 +181,25 @@ function App() {
           </>
         )}
 
-        {/* PÁGINA DE ENTRENAMIENTOS */}
+        {/* ENTRENAMIENTOS: SELECCIÓN DE EQUIPOS */}
         {activeSection === 'Entrenamientos' && (
           <Entrenamientos />
         )}
 
-        {/* PÁGINA DE EQUIPOS */}
+        {/* EQUIPOS */}
         {activeSection === 'Equipos' && (
           <Equipos />
         )}
-        {/* PÁGINA DE PARTIDOS */}
+
+        {/* PARTIDOS */}
         {activeSection === 'Partidos' && (
           <Partidos />
         )}
 
-        {/* PÁGINA DE CALENDARIO */}
+        {/* CALENDARIO */}
         {activeSection === 'Calendario' && (
           <Calendario />
         )}
-
-        {/* SECCIONES PENDIENTES */}
-        {activeSection !== 'Inicio' &&
-          activeSection !== 'Entrenamientos' &&
-          activeSection !== 'Equipos' &&
-          activeSection !== 'Calendario' && (
-            <section className="section">
-              <div className="training-empty">
-                <i className="bi bi-tools"></i>
-                <h4>{activeSection}</h4>
-                <p>
-                  Esta sección estará disponible próximamente.
-                </p>
-              </div>
-            </section>
-          )}
 
       </main>
 

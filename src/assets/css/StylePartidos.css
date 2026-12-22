@@ -832,3 +832,446 @@
     margin-left: 0;
   }
 }
+
+
+/* ==========================================
+   FORMULARIO CREAR / EDITAR PARTIDO
+========================================== */
+
+.training-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(18, 27, 22, 0.68);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+.training-modal {
+  width: 100%;
+  max-width: 580px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e6ece8;
+  border-radius: 16px;
+  box-shadow: 0 22px 65px rgba(0, 0, 0, 0.24);
+  animation: matchModalAppear 0.2s ease-out;
+}
+
+@keyframes matchModalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* CABECERA DEL MODAL */
+
+.training-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 23px 27px;
+  background: #f7faf8;
+  border-bottom: 1px solid #e8eeea;
+  border-radius: 16px 16px 0 0;
+}
+
+.training-modal-header h2,
+.training-modal-header h3 {
+  margin: 6px 0 0;
+  color: #293640;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.training-modal-header p {
+  margin: 6px 0 0;
+  color: #84909a;
+  font-size: 12px;
+}
+
+.training-modal-close {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e0e8e2;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #64727c;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.training-modal-close:hover {
+  border-color: #efc8c4;
+  background: #fff3f2;
+  color: #c62828;
+}
+
+/* CONTENIDO DEL MODAL */
+
+.training-form-content {
+  padding: 26px 27px;
+}
+
+.training-form-content h3 {
+  margin: 0 0 20px;
+  color: #27332c;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/*
+  Los formularios actuales tienen label, input y select
+  directamente dentro de .training-form-content.
+  Por eso se seleccionan los hijos directos y no clases
+  de grupos que no existen en el JSX.
+*/
+
+.training-modal .training-form-content > label {
+  display: block;
+  margin: 0 0 8px;
+  color: #34443a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.training-modal .training-form-content > input,
+.training-modal .training-form-content > select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  margin: 0 0 20px;
+  padding: 11px 13px;
+  border: 1px solid #dce5de;
+  border-radius: 9px;
+  outline: none;
+  background: #fbfcfb;
+  color: #293640;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.training-modal .training-form-content > input::placeholder {
+  color: #a1aaa4;
+}
+
+.training-modal .training-form-content > input:focus,
+.training-modal .training-form-content > select:focus {
+  border-color: #238b55;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(35, 139, 85, 0.12);
+}
+
+.training-modal .training-form-content > select {
+  cursor: pointer;
+}
+
+/* BOTONES INFERIORES DEL FORMULARIO */
+
+.match-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 11px;
+  margin-top: 5px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0ee;
+}
+
+.match-cancel-button,
+.match-save-button {
+  min-height: 43px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.match-cancel-button {
+  border: 1px solid #dce5de;
+  background: #ffffff;
+  color: #536057;
+}
+
+.match-cancel-button:hover {
+  background: #f1f5f2;
+  border-color: #cbd8ce;
+}
+
+.match-save-button {
+  border: 1px solid #238b55;
+  background: #238b55;
+  color: #ffffff;
+}
+
+.match-save-button:hover {
+  border-color: #197443;
+  background: #197443;
+  transform: translateY(-1px);
+}
+
+.match-create-button {
+  width: 100%;
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 11px 18px;
+  border: 1px solid #238b55;
+  border-radius: 9px;
+  background: #238b55;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.match-create-button:hover {
+  background: #197443;
+  transform: translateY(-1px);
+}
+
+/* RESPONSIVE DEL MODAL Y DEL FORMULARIO */
+
+@media (max-width: 600px) {
+  .training-modal-overlay {
+    align-items: center;
+    padding: 10px;
+  }
+
+  .training-modal {
+    max-height: calc(100vh - 20px);
+    border-radius: 12px;
+  }
+
+  .training-modal-header {
+    padding: 18px 19px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .training-modal-header h2,
+  .training-modal-header h3 {
+    font-size: 19px;
+  }
+
+  .training-form-content {
+    padding: 21px 19px;
+  }
+
+  .training-modal .training-form-content > input,
+  .training-modal .training-form-content > select {
+    min-height: 44px;
+    margin-bottom: 17px;
+  }
+
+  .match-form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding-top: 17px;
+  }
+
+  .match-cancel-button,
+  .match-save-button {
+    width: 100%;
+  }
+}
+
+/* =====================================================
+   AJUSTE DEFINITIVO DEL FORMULARIO NUEVO / EDITAR PARTIDO
+   Coincide con el JSX: label, input y select son hijos
+   directos de .training-form-content.
+===================================================== */
+.matches-page .training-modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  overflow-y: auto !important;
+  background: rgba(15, 23, 30, .68) !important;
+  backdrop-filter: blur(3px);
+}
+
+.matches-page .training-modal-overlay > .training-modal {
+  display: block !important;
+  width: min(100%, 560px) !important;
+  max-width: 560px !important;
+  max-height: calc(100vh - 48px) !important;
+  margin: auto !important;
+  overflow-y: auto !important;
+  background: #fff !important;
+  border: 1px solid #e4eae6 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .28) !important;
+}
+
+.matches-page .training-modal .training-modal-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  padding: 23px 26px !important;
+  background: #f7faf8 !important;
+  border-bottom: 1px solid #e7ede9 !important;
+}
+
+.matches-page .training-modal .training-modal-header h2 {
+  margin: 5px 0 3px !important;
+  color: #26352c !important;
+  font-size: 22px !important;
+  line-height: 1.25 !important;
+}
+
+.matches-page .training-modal .training-modal-header p {
+  margin: 0 !important;
+  color: #77847b !important;
+  font-size: 13px !important;
+}
+
+.matches-page .training-modal .training-form-content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  padding: 26px !important;
+  background: #fff !important;
+}
+
+.matches-page .training-modal .training-form-content > label {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 0 7px !important;
+  color: #34443a !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+
+.matches-page .training-modal .training-form-content > input,
+.matches-page .training-modal .training-form-content > select {
+  display: block !important;
+  width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  box-sizing: border-box !important;
+  margin: 0 0 19px !important;
+  padding: 0 13px !important;
+  border: 1px solid #d6e0d9 !important;
+  border-radius: 9px !important;
+  background: #fbfcfb !important;
+  color: #293640 !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: normal !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.matches-page .training-modal .training-form-content > input:focus,
+.matches-page .training-modal .training-form-content > select:focus {
+  border-color: #238b55 !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(35, 139, 85, .13) !important;
+}
+
+.matches-page .training-modal .training-form-content > input::placeholder {
+  color: #9aa69e !important;
+}
+
+.matches-page .training-modal .match-form-actions {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 2px 0 0 !important;
+  padding: 19px 0 0 !important;
+  border-top: 1px solid #edf0ee !important;
+}
+
+.matches-page .training-modal .match-form-actions button {
+  min-height: 44px !important;
+  padding: 0 20px !important;
+  border-radius: 8px !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+.matches-page .training-modal .match-form-actions .match-cancel-button {
+  border: 1px solid #dce5de !important;
+  background: #fff !important;
+  color: #536057 !important;
+}
+
+.matches-page .training-modal .match-form-actions .match-save-button {
+  border: 1px solid #238b55 !important;
+  background: #238b55 !important;
+  color: #fff !important;
+}
+
+.matches-page .training-modal .training-modal-close {
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: #eaf0ec !important;
+  color: #536057 !important;
+  cursor: pointer !important;
+}
+
+@media (max-width: 600px) {
+  .matches-page .training-modal-overlay {
+    align-items: flex-start !important;
+    padding: 12px !important;
+  }
+  .matches-page .training-modal-overlay > .training-modal {
+    width: 100% !important;
+    max-height: calc(100vh - 24px) !important;
+    border-radius: 12px !important;
+  }
+  .matches-page .training-modal .training-modal-header {
+    padding: 18px !important;
+  }
+  .matches-page .training-modal .training-form-content {
+    padding: 20px 18px !important;
+  }
+  .matches-page .training-modal .match-form-actions {
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+  }
+  .matches-page .training-modal .match-form-actions button {
+    width: 100% !important;
+  }
+}

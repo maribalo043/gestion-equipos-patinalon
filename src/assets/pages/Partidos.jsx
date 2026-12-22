@@ -1,6 +1,6 @@
 
 import { useMemo, useState } from 'react'
-import '../css/StylePartidos.css'
+import '../css/Stylepartidos.css'
 
 // ======================================================
 // DATOS PROVISIONALES
@@ -1069,7 +1069,7 @@ function Partidos() {
                 </button>
               </div>
 
-              <div className="training-form-content">
+              <div className="training-form-content training-match-form">
 
                 <label>Rival</label>
                 <input

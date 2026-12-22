@@ -1,0 +1,920 @@
+
+/* ==========================================
+   PLANIFICACIÓN DE ENTRENAMIENTOS
+   CD PATINALON
+========================================== */
+
+.plan-page {
+  width: 100%;
+  color: #252b32;
+}
+
+/* ==========================================
+   PESTAÑAS
+========================================== */
+
+.plan-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #e5e9ed;
+  margin-bottom: 25px;
+  overflow-x: auto;
+}
+
+.plan-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 18px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #7a828b;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+
+.plan-tabs button:hover {
+  color: #c62828;
+}
+
+.plan-tabs button.active {
+  color: #c62828;
+  border-bottom-color: #c62828;
+}
+
+/* ==========================================
+   CABECERA
+========================================== */
+
+.plan-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.plan-heading h2 {
+  margin: 7px 0;
+  font-size: 24px;
+}
+
+.plan-heading p,
+.plan-exercises-heading p {
+  margin: 0;
+  color: #858d96;
+  font-size: 13px;
+}
+
+.plan-add-button,
+.plan-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 17px;
+  border: none;
+  border-radius: 7px;
+  background: #c62828;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.plan-add-button:hover,
+.plan-save:hover {
+  background: #a91f1f;
+}
+
+/* ==========================================
+   RESUMEN
+========================================== */
+
+.plan-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.plan-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e9edf0;
+  border-radius: 10px;
+}
+
+.plan-summary-icon {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #fcecec;
+  color: #c62828;
+  font-size: 19px;
+}
+
+.plan-summary-card span {
+  display: block;
+  margin-bottom: 5px;
+  color: #858d96;
+  font-size: 12px;
+}
+
+.plan-summary-card strong {
+  font-size: 20px;
+}
+
+/* ==========================================
+   LISTADO DE EJERCICIOS
+========================================== */
+
+.plan-exercises {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.plan-exercises-heading {
+  margin-bottom: 5px;
+}
+
+.plan-exercises-heading h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+/* ==========================================
+   CUADRÍCULA DE EJERCICIOS
+========================================== */
+
+.plan-exercise-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* ==========================================
+   TARJETA DEL EJERCICIO
+========================================== */
+
+.plan-exercise-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e2e6ea;
+  border-radius: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.plan-exercise-card:hover {
+  border-color: #d3a0a0;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.045);
+}
+
+/* ==========================================
+   CABECERA DEL EJERCICIO
+========================================== */
+
+.plan-exercise-header {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 105px;
+  align-items: stretch;
+  min-height: 55px;
+  border-bottom: 1px solid #e1e5e9;
+  background: #fff;
+}
+
+.plan-exercise-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fcecec;
+  color: #c62828;
+  font-size: 16px;
+  font-weight: 800;
+  border-right: 1px solid #e8dada;
+}
+
+.plan-exercise-name {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 8px 12px;
+}
+
+.plan-exercise-name span,
+.plan-exercise-time span {
+  color: #858d96;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.plan-exercise-name h3 {
+  margin: 3px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.plan-exercise-time {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-left: 1px solid #e1e5e9;
+  background: #f8fafb;
+}
+
+.plan-exercise-time strong {
+  font-size: 13px;
+  color: #475569;
+}
+
+/* ==========================================
+   CUERPO: PISTA + DESCRIPCIÓN
+========================================== */
+
+.plan-exercise-body {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  min-height: 300px;
+  flex: 1;
+}
+
+/* ==========================================
+   PISTA
+========================================== */
+
+.plan-exercise-track {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  border-right: 1px solid #e5e9ed;
+  background: #f8fafb;
+}
+
+.plan-track-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  color: #59636e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.plan-track-heading i {
+  color: #c62828;
+  font-size: 15px;
+}
+
+.plan-track-image {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px dashed #cfd6dd;
+  border-radius: 7px;
+  background: white;
+}
+
+.plan-track-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  max-height: 390px;
+  object-fit: contain;
+}
+
+.plan-no-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+  color: #9aa2aa;
+  text-align: center;
+  font-size: 12px;
+}
+
+.plan-no-diagram i {
+  font-size: 32px;
+}
+
+/* ==========================================
+   DESCRIPCIÓN
+========================================== */
+
+.plan-exercise-description {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  background: white;
+}
+
+.plan-description-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #edf0f2;
+  color: #59636e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.plan-description-heading i {
+  color: #c62828;
+  font-size: 15px;
+}
+
+.plan-description-content {
+  flex: 1;
+  padding-top: 13px;
+}
+
+.plan-description-content p {
+  margin: 0;
+  color: #59636e;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.plan-no-description {
+  color: #a1a8af;
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* ==========================================
+   ACCIONES DEL EJERCICIO
+========================================== */
+
+.plan-exercise-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid #e9edf0;
+  background: #fff;
+}
+
+.plan-exercise-actions button,
+.plan-modal-header button {
+  width: 33px;
+  height: 33px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5e9ed;
+  border-radius: 6px;
+  background: white;
+  color: #68717b;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.plan-exercise-actions button:hover:not(:disabled) {
+  color: #c62828;
+  border-color: #c62828;
+}
+
+.plan-exercise-actions button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.plan-exercise-actions button.plan-delete {
+  color: #c62828;
+}
+
+.plan-exercise-actions button.plan-delete:hover {
+  background: #fcecec;
+}
+
+/* ==========================================
+   TOTAL
+========================================== */
+
+.plan-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 25px;
+  padding: 22px;
+  border: 1px solid #e9edf0;
+  border-left: 4px solid #c62828;
+  border-radius: 9px;
+  background: white;
+}
+
+.plan-total span {
+  font-weight: 700;
+}
+
+.plan-total p {
+  margin: 6px 0 0;
+  color: #858d96;
+  font-size: 12px;
+}
+
+.plan-total strong {
+  color: #c62828;
+  font-size: 25px;
+}
+
+/* ==========================================
+   MODAL
+========================================== */
+
+.plan-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 25, 30, 0.55);
+}
+
+.plan-modal {
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.plan-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 23px;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.plan-modal-header h2 {
+  margin: 6px 0 0;
+  font-size: 21px;
+}
+
+.plan-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 23px;
+}
+
+.plan-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-form-group > label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.plan-form-group input:not([type="file"]),
+.plan-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #dce1e6;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.plan-form-group input:focus,
+.plan-form-group textarea:focus {
+  border-color: #c62828;
+}
+
+.plan-form-group textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* ==========================================
+   SUBIDA DE IMAGEN
+========================================== */
+
+.plan-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 75px;
+  border: 1px dashed #cbd2d9;
+  border-radius: 8px;
+  background: #f8fafb;
+  color: #59636e;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.plan-upload:hover {
+  border-color: #c62828;
+  background: #fdf6f6;
+}
+
+.plan-upload input {
+  display: none;
+}
+
+.plan-upload i {
+  font-size: 22px;
+}
+
+.plan-upload-preview img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin-top: 12px;
+  object-fit: contain;
+  border: 1px solid #e5e9ed;
+  border-radius: 7px;
+}
+
+.plan-upload-preview button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  color: #c62828;
+  cursor: pointer;
+}
+
+/* ==========================================
+   PIE DEL MODAL
+========================================== */
+
+.plan-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 18px 23px;
+  border-top: 1px solid #edf0f2;
+}
+
+.plan-cancel {
+  padding: 11px 16px;
+  border: 1px solid #dce1e6;
+  border-radius: 7px;
+  background: white;
+  cursor: pointer;
+}
+
+.plan-cancel:hover {
+  background: #f5f6f7;
+}
+
+/* ==========================================
+   ESTADO VACÍO
+========================================== */
+
+.plan-empty {
+  padding: 45px 20px;
+  text-align: center;
+  background: white;
+  border: 1px solid #e9edf0;
+  border-radius: 10px;
+}
+
+.plan-empty i {
+  color: #a1a8af;
+  font-size: 35px;
+}
+
+.plan-empty h3 {
+  margin: 12px 0 8px;
+}
+
+.plan-empty p {
+  margin-bottom: 20px;
+  color: #858d96;
+  font-size: 13px;
+}
+
+.plan-empty .plan-add-button {
+  margin: 15px auto 0;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1000px) {
+
+  .plan-exercise-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-exercise-body {
+    min-height: 280px;
+  }
+
+}
+
+@media (max-width: 700px) {
+
+  .plan-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .plan-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-tabs {
+    overflow-x: auto;
+  }
+
+  .plan-tabs button {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .plan-exercise-header {
+    grid-template-columns: 38px minmax(0, 1fr) 85px;
+  }
+
+  .plan-exercise-name {
+    padding: 8px;
+  }
+
+  .plan-exercise-name h3 {
+    font-size: 12px;
+  }
+
+  .plan-exercise-time {
+    padding: 8px;
+  }
+
+  .plan-exercise-time strong {
+    font-size: 12px;
+  }
+
+  .plan-exercise-body {
+    grid-template-columns: 40% minmax(0, 1fr);
+    min-height: 260px;
+  }
+
+  .plan-exercise-track,
+  .plan-exercise-description {
+    padding: 9px;
+  }
+
+  .plan-track-image {
+    min-height: 220px;
+  }
+
+  .plan-track-image img {
+    min-height: 220px;
+  }
+
+  .plan-description-heading {
+    font-size: 11px;
+  }
+
+  .plan-description-content p {
+    font-size: 12px;
+  }
+
+  .plan-total {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .plan-modal-overlay {
+    padding: 10px;
+  }
+
+  .plan-modal {
+    max-height: 95vh;
+  }
+
+}
+
+@media (max-width: 380px) {
+
+  .plan-exercise-body {
+    grid-template-columns: 38% minmax(0, 1fr);
+  }
+
+  .plan-exercise-track,
+  .plan-exercise-description {
+    padding: 7px;
+  }
+
+  .plan-description-heading {
+    font-size: 10px;
+  }
+
+}
+
+/* ==========================================
+   CABECERA DE LA SESIÓN
+========================================== */
+
+.plan-session-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 25px 0;
+  padding: 18px 20px;
+  border: 1px solid #e9edf0;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.plan-session-heading h2 {
+  margin: 7px 0;
+  font-size: 21px;
+}
+
+.plan-session-heading p {
+  margin: 0;
+  color: #858d96;
+  font-size: 13px;
+}
+
+/* ==========================================
+   RESUMEN DE EVALUACIÓN
+========================================== */
+
+.plan-evaluation {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.plan-evaluation-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 5px;
+}
+
+.plan-evaluation-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid #e9edf0;
+  border-radius: 9px;
+  background: white;
+}
+
+.plan-evaluation-summary span {
+  color: #858d96;
+  font-size: 12px;
+}
+
+.plan-evaluation-summary strong {
+  color: #c62828;
+  font-size: 23px;
+}
+
+/* ==========================================
+   EQUIPOS EN LA PANTALLA DE ENTRENAMIENTOS
+========================================== */
+
+.training-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.training-team-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 22px;
+  border: 1px solid #e5e9ed;
+  border-radius: 10px;
+  background: white;
+  color: #252b32;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.training-team-card:hover {
+  border-color: #c62828;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+.training-team-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #fcecec;
+  color: #c62828;
+  font-size: 22px;
+}
+
+.training-team-card h3 {
+  margin: 0 0 5px;
+  font-size: 17px;
+}
+
+.training-team-card p {
+  margin: 0 0 7px;
+  color: #858d96;
+  font-size: 12px;
+}
+
+.training-team-card span {
+  color: #59636e;
+  font-size: 12px;
+}
+
+.training-team-arrow {
+  margin-left: auto;
+  color: #929aa3;
+  font-size: 18px;
+}
+
+.training-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #c62828;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.training-back-link:hover {
+  color: #a91f1f;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 700px) {
+  .training-team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-evaluation-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-session-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
