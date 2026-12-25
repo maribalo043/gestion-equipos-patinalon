@@ -2694,3 +2694,50 @@
     min-width: 850px;
   }
 }
+
+/* ==========================================
+   CERRAR SESIÓN
+========================================== */
+
+.logout-button {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-left: 15px;
+
+  border: 1px solid #e5e9ec;
+  border-radius: 9px;
+
+  background: white;
+  color: #c62828;
+
+  font-size: 18px;
+  cursor: pointer;
+
+  transition: all 0.2s;
+}
+
+.logout-button:hover {
+  background: #fdeaea;
+  border-color: #f1c5c5;
+}
+
+.logout-button:focus-visible {
+  outline: 2px solid #c62828;
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+
+  .logout-button {
+    width: 35px;
+    height: 35px;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+
+}

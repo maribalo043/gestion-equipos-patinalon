@@ -1,56 +1,10 @@
-
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from '../../lib/supabase'
 import '../css/StylePartidos.css'
 
 // ======================================================
-// DATOS PROVISIONALES
+// CONFIGURACIÓN
 // ======================================================
-
-const equiposIniciales = [
-  {
-    id: 1,
-    nombre: 'Benjamín',
-    categoria: 'Benjamín',
-    temporada: '2026/2027'
-  },
-  {
-    id: 2,
-    nombre: 'Infantil',
-    categoria: 'Infantil',
-    temporada: '2026/2027'
-  }
-]
-
-// Jugadores provisionales.
-// Posteriormente se conectarán con la gestión de jugadores.
-
-const jugadoresIniciales = [
-  { id: 1, equipoId: 1, nombre: 'Jugador 1', dorsal: 1, posicion: 'portero' },
-  { id: 2, equipoId: 1, nombre: 'Jugador 2', dorsal: 2, posicion: 'campo' },
-  { id: 3, equipoId: 1, nombre: 'Jugador 3', dorsal: 3, posicion: 'campo' },
-  { id: 4, equipoId: 1, nombre: 'Jugador 4', dorsal: 4, posicion: 'campo' },
-  { id: 5, equipoId: 1, nombre: 'Jugador 5', dorsal: 5, posicion: 'campo' },
-  { id: 6, equipoId: 1, nombre: 'Jugador 6', dorsal: 6, posicion: 'campo' },
-  { id: 7, equipoId: 1, nombre: 'Jugador 7', dorsal: 7, posicion: 'campo' },
-  { id: 8, equipoId: 1, nombre: 'Jugador 8', dorsal: 8, posicion: 'campo' },
-  { id: 9, equipoId: 1, nombre: 'Jugador 9', dorsal: 9, posicion: 'campo' },
-  { id: 10, equipoId: 1, nombre: 'Jugador 10', dorsal: 10, posicion: 'campo' },
-  { id: 11, equipoId: 1, nombre: 'Jugador 11', dorsal: 11, posicion: 'campo' },
-  { id: 12, equipoId: 1, nombre: 'Jugador 12', dorsal: 12, posicion: 'portero' },
-
-  { id: 13, equipoId: 2, nombre: 'Jugador 13', dorsal: 1, posicion: 'portero' },
-  { id: 14, equipoId: 2, nombre: 'Jugador 14', dorsal: 2, posicion: 'campo' },
-  { id: 15, equipoId: 2, nombre: 'Jugador 15', dorsal: 3, posicion: 'campo' },
-  { id: 16, equipoId: 2, nombre: 'Jugador 16', dorsal: 4, posicion: 'campo' },
-  { id: 17, equipoId: 2, nombre: 'Jugador 17', dorsal: 5, posicion: 'campo' },
-  { id: 18, equipoId: 2, nombre: 'Jugador 18', dorsal: 6, posicion: 'campo' },
-  { id: 19, equipoId: 2, nombre: 'Jugador 19', dorsal: 7, posicion: 'campo' },
-  { id: 20, equipoId: 2, nombre: 'Jugador 20', dorsal: 8, posicion: 'campo' },
-  { id: 21, equipoId: 2, nombre: 'Jugador 21', dorsal: 9, posicion: 'campo' },
-  { id: 22, equipoId: 2, nombre: 'Jugador 22', dorsal: 10, posicion: 'campo' },
-  { id: 23, equipoId: 2, nombre: 'Jugador 23', dorsal: 11, posicion: 'campo' },
-  { id: 24, equipoId: 2, nombre: 'Jugador 24', dorsal: 12, posicion: 'portero' }
-]
 
 const criteriosEvaluacion = [
   'Compromiso',
@@ -78,84 +32,389 @@ const informePostInicial = {
   observaciones: ''
 }
 
-const partidosIniciales = [
-  {
-    id: 1,
-    equipoId: 1,
-    rival: 'Equipo Rival A',
-    fecha: '2026-12-14',
-    hora: '12:00',
-    pista: 'Polideportivo de Riaño',
-    localVisitante: 'local',
-    golesFavor: 4,
-    golesContra: 2,
-    estado: 'Finalizado',
-    prepartido: { ...informesIniciales },
-    postpartido: { ...informePostInicial },
-    convocados: [1, 2, 3, 4, 5, 6, 7, 8, 12],
-    asistencia: {},
-    evaluaciones: {}
-  },
-  {
-    id: 2,
-    equipoId: 1,
-    rival: 'Equipo Rival B',
-    fecha: '2026-12-07',
-    hora: '11:00',
-    pista: 'Pista visitante',
-    localVisitante: 'visitante',
-    golesFavor: 2,
-    golesContra: 3,
-    estado: 'Finalizado',
-    prepartido: { ...informesIniciales },
-    postpartido: { ...informePostInicial },
-    convocados: [],
-    asistencia: {},
-    evaluaciones: {}
-  },
-  {
-    id: 3,
-    equipoId: 2,
-    rival: 'Equipo Rival C',
-    fecha: '2026-12-21',
-    hora: '17:00',
-    pista: 'Polideportivo de Riaño',
-    localVisitante: 'local',
-    golesFavor: null,
-    golesContra: null,
-    estado: 'Programado',
-    prepartido: { ...informesIniciales },
-    postpartido: { ...informePostInicial },
-    convocados: [],
-    asistencia: {},
-    evaluaciones: {}
+const partidoInicial = {
+  rival: '',
+  fecha: '',
+  hora: '',
+  pista: '',
+  localVisitante: 'local'
+}
+
+// ======================================================
+// CONVERSIONES SUPABASE / REACT
+// ======================================================
+
+const estadoDesdeBD = estado => {
+  const estados = {
+    pendiente: 'Programado',
+    jugado: 'Finalizado',
+    aplazado: 'Aplazado',
+    cancelado: 'Cancelado'
   }
-]
+
+  return estados[estado] || 'Programado'
+}
+
+const estadoHaciaBD = estado => {
+  const estados = {
+    Programado: 'pendiente',
+    Finalizado: 'jugado',
+    Aplazado: 'aplazado',
+    Cancelado: 'cancelado'
+  }
+
+  return estados[estado] || 'pendiente'
+}
+
+const posicionJugador = posicion => {
+  const valor = String(posicion || '').toLowerCase()
+
+  return valor.includes('portero') || valor.includes('porter')
+    ? 'portero'
+    : 'campo'
+}
+
+const asistenciaDesdeBD = asistencia => {
+  const estados = {
+    asistio: 'asiste',
+    no_vino: 'no_asiste',
+    tarde: 'tarde'
+  }
+
+  return estados[asistencia] || 'pendiente'
+}
+
+const asistenciaHaciaBD = asistencia => {
+  const estados = {
+    asiste: 'asistio',
+    no_asiste: 'no_vino',
+    tarde: 'tarde',
+    pendiente: null
+  }
+
+  return estados[asistencia] ?? null
+}
 
 // ======================================================
 // COMPONENTE
 // ======================================================
 
 function Partidos() {
-  const [equipos] = useState(equiposIniciales)
-  const [jugadores] = useState(jugadoresIniciales)
-  const [partidos, setPartidos] = useState(partidosIniciales)
+
+  // ----------------------------------------------------
+  // ESTADOS
+  // ----------------------------------------------------
+
+  const [equipos, setEquipos] = useState([])
+  const [jugadores, setJugadores] = useState([])
+  const [partidos, setPartidos] = useState([])
 
   const [equipoSeleccionado, setEquipoSeleccionado] = useState(null)
   const [partidoId, setPartidoId] = useState(null)
+
   const [modalAbierto, setModalAbierto] = useState(false)
+  const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  const [modoEdicion, setModoEdicion] = useState(false)
 
   const [pestana, setPestana] = useState('prepartido')
 
-  const [nuevoPartido, setNuevoPartido] = useState({
-    rival: '',
-    fecha: '',
-    hora: '',
-    pista: '',
-    localVisitante: 'local'
-  })
+  const [nuevoPartido, setNuevoPartido] = useState(partidoInicial)
 
-  const [modoEdicion, setModoEdicion] = useState(false)
+  const [cargando, setCargando] = useState(true)
+  const [guardando, setGuardando] = useState(false)
+  const [errorCarga, setErrorCarga] = useState('')
+
+  // ----------------------------------------------------
+  // CARGAR DATOS DE SUPABASE
+  // ----------------------------------------------------
+
+  useEffect(() => {
+    cargarDatos()
+  }, [])
+
+  const cargarDatos = async () => {
+    setCargando(true)
+    setErrorCarga('')
+
+    try {
+
+      // 1. TEMPORADAS
+
+      const { data: temporadasData, error: temporadasError } =
+        await supabase
+          .from('temporadas')
+          .select('id, nombre, activa')
+
+      if (temporadasError) throw temporadasError
+
+      const temporadasMap = new Map(
+        (temporadasData || []).map(t => [t.id, t])
+      )
+
+      // 2. EQUIPOS
+
+      const { data: equiposData, error: equiposError } =
+        await supabase
+          .from('equipos')
+          .select('id, temporada_id, nombre, categoria')
+          .order('nombre')
+
+      if (equiposError) throw equiposError
+
+      const equiposPreparados = (equiposData || []).map(equipo => ({
+        id: equipo.id,
+        temporada_id: equipo.temporada_id,
+        nombre: equipo.nombre,
+        categoria: equipo.categoria,
+        temporada:
+          temporadasMap.get(equipo.temporada_id)?.nombre || 'Sin temporada'
+      }))
+
+      setEquipos(equiposPreparados)
+
+      const idsEquipos = equiposPreparados.map(e => e.id)
+
+      // 3. INSCRIPCIONES ACTIVAS
+
+      let inscripciones = []
+
+      if (idsEquipos.length > 0) {
+        const { data, error } = await supabase
+          .from('jugadores_equipos')
+          .select(`
+            id,
+            jugador_id,
+            equipo_id,
+            temporada_id,
+            dorsal,
+            posicion,
+            tipo,
+            fecha_alta,
+            fecha_baja
+          `)
+          .in('equipo_id', idsEquipos)
+          .is('fecha_baja', null)
+
+        if (error) throw error
+
+        inscripciones = data || []
+      }
+
+      const equiposPorId = new Map(
+        equiposPreparados.map(e => [e.id, e])
+      )
+
+      inscripciones = inscripciones.filter(inscripcion => {
+        const equipo = equiposPorId.get(inscripcion.equipo_id)
+
+        return (
+          equipo &&
+          equipo.temporada_id === inscripcion.temporada_id
+        )
+      })
+
+      // 4. JUGADORES ACTIVOS
+
+      const idsJugadores = [
+        ...new Set(inscripciones.map(i => i.jugador_id))
+      ]
+
+      let jugadoresBD = []
+
+      if (idsJugadores.length > 0) {
+        const { data, error } = await supabase
+          .from('jugadores')
+          .select('id, nombre, apellidos, activo')
+          .in('id', idsJugadores)
+          .eq('activo', true)
+
+        if (error) throw error
+
+        jugadoresBD = data || []
+      }
+
+      const jugadoresPorId = new Map(
+        jugadoresBD.map(j => [j.id, j])
+      )
+
+      const jugadoresPreparados = inscripciones
+        .filter(inscripcion =>
+          jugadoresPorId.has(inscripcion.jugador_id)
+        )
+        .map(inscripcion => {
+          const jugador = jugadoresPorId.get(inscripcion.jugador_id)
+
+          return {
+            id: jugador.id,
+            equipoId: inscripcion.equipo_id,
+            temporadaId: inscripcion.temporada_id,
+            nombre: `${jugador.nombre} ${jugador.apellidos || ''}`.trim(),
+            dorsal: inscripcion.dorsal ?? '--',
+            posicion: posicionJugador(inscripcion.posicion),
+            tipo: inscripcion.tipo
+          }
+        })
+
+      setJugadores(jugadoresPreparados)
+
+      // 5. PARTIDOS
+
+      const { data: partidosData, error: partidosError } =
+        await supabase
+          .from('partidos')
+          .select(`
+            id,
+            equipo_id,
+            fecha,
+            hora,
+            rival,
+            local_visitante,
+            competicion,
+            pista,
+            estado,
+            goles_favor,
+            goles_contra,
+            observaciones
+          `)
+          .order('fecha', { ascending: false })
+
+      if (partidosError) throw partidosError
+
+      const partidosPreparados = (partidosData || []).map(p => ({
+        id: p.id,
+        equipoId: p.equipo_id,
+        rival: p.rival,
+        fecha: p.fecha,
+        hora: p.hora || '',
+        pista: p.pista || '',
+        competicion: p.competicion || '',
+        localVisitante: p.local_visitante,
+        golesFavor: p.goles_favor,
+        golesContra: p.goles_contra,
+        estado: estadoDesdeBD(p.estado),
+        observaciones: p.observaciones || '',
+        prepartido: { ...informesIniciales },
+        postpartido: { ...informePostInicial },
+        convocados: [],
+        asistencia: {},
+        evaluaciones: {},
+        convocatoriasBD: {}
+      }))
+
+      // 6. CONVOCATORIAS
+
+      const idsPartidos = partidosPreparados.map(p => p.id)
+
+      let convocatoriasBD = []
+
+      if (idsPartidos.length > 0) {
+        const { data, error } = await supabase
+          .from('convocatorias')
+          .select(`
+            id,
+            partido_id,
+            jugador_id,
+            estado,
+            asistencia,
+            es_portero,
+            dorsal,
+            observaciones
+          `)
+          .in('partido_id', idsPartidos)
+
+        if (error) throw error
+
+        convocatoriasBD = data || []
+      }
+
+      // 7. EVALUACIONES
+
+      const idsConvocatorias = convocatoriasBD.map(c => c.id)
+
+      let evaluacionesBD = []
+
+      if (idsConvocatorias.length > 0) {
+        const { data, error } = await supabase
+          .from('evaluaciones_partido')
+          .select(`
+            id,
+            convocatoria_id,
+            criterios,
+            observaciones,
+            evaluado_por
+          `)
+          .in('convocatoria_id', idsConvocatorias)
+
+        if (error) throw error
+
+        evaluacionesBD = data || []
+      }
+
+      const evaluacionesPorConvocatoria = new Map(
+        evaluacionesBD.map(e => [e.convocatoria_id, e])
+      )
+
+      // 8. UNIR CONVOCATORIAS Y EVALUACIONES A LOS PARTIDOS
+
+      const partidosConDatos = partidosPreparados.map(partido => {
+
+        const convocatoriasPartido = convocatoriasBD.filter(
+          c => c.partido_id === partido.id
+        )
+
+        const convocadosActivos = convocatoriasPartido.filter(
+          c => c.estado === 'convocado'
+        )
+
+        const asistencia = {}
+        const evaluaciones = {}
+        const idsConvocatoriaJugador = {}
+
+        convocatoriasPartido.forEach(convocatoria => {
+
+          idsConvocatoriaJugador[convocatoria.jugador_id] =
+            convocatoria.id
+
+          asistencia[convocatoria.jugador_id] =
+            asistenciaDesdeBD(convocatoria.asistencia)
+
+          const evaluacion = evaluacionesPorConvocatoria.get(
+            convocatoria.id
+          )
+
+          if (evaluacion) {
+            evaluaciones[convocatoria.jugador_id] =
+              evaluacion.criterios || {}
+          }
+        })
+
+        return {
+          ...partido,
+          convocados: convocadosActivos.map(c => c.jugador_id),
+          asistencia,
+          evaluaciones,
+          convocatoriasBD: idsConvocatoriaJugador
+        }
+      })
+
+      setPartidos(partidosConDatos)
+
+    } catch (error) {
+
+      console.error('Error cargando partidos:', error)
+
+      setErrorCarga(
+        error.message || 'No se pudieron cargar los datos.'
+      )
+
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  // ----------------------------------------------------
+  // DATOS SELECCIONADOS
+  // ----------------------------------------------------
 
   const partidoSeleccionado = partidos.find(
     partido => partido.id === partidoId
@@ -166,13 +425,17 @@ function Partidos() {
   )
 
   const jugadoresEquipo = useMemo(() => {
+    if (!partidoSeleccionado) return []
+
     return jugadores.filter(
-      jugador => jugador.equipoId === partidoSeleccionado?.equipoId
+      jugador =>
+        jugador.equipoId === partidoSeleccionado.equipoId
     )
   }, [jugadores, partidoSeleccionado?.equipoId])
 
   const convocados = jugadoresEquipo.filter(
-    jugador => partidoSeleccionado?.convocados?.includes(jugador.id)
+    jugador =>
+      partidoSeleccionado?.convocados?.includes(jugador.id)
   )
 
   const jugadoresCampo = convocados.filter(
@@ -183,9 +446,9 @@ function Partidos() {
     jugador => jugador.posicion === 'portero'
   )
 
-  // ====================================================
-  // ACTUALIZAR PARTIDO
-  // ====================================================
+  // ----------------------------------------------------
+  // ACTUALIZAR PARTIDO EN MEMORIA
+  // ----------------------------------------------------
 
   const actualizarPartido = (campo, valor) => {
     setPartidos(actuales =>
@@ -213,9 +476,9 @@ function Partidos() {
     )
   }
 
-  // ====================================================
+  // ----------------------------------------------------
   // CATEGORÍAS Y PARTIDOS
-  // ====================================================
+  // ----------------------------------------------------
 
   const abrirCategoria = equipo => {
     setEquipoSeleccionado(equipo)
@@ -239,69 +502,21 @@ function Partidos() {
       .sort((a, b) => b.fecha.localeCompare(a.fecha))
   }
 
-  // ====================================================
-  // CREAR Y EDITAR PARTIDOS
-  // ====================================================
+  // ----------------------------------------------------
+  // FORMULARIO
+  // ----------------------------------------------------
 
   const abrirNuevoPartido = () => {
-    setNuevoPartido({
-      rival: '',
-      fecha: '',
-      hora: '',
-      pista: '',
-      localVisitante: 'local'
-    })
-
+    setNuevoPartido({ ...partidoInicial })
     setModoEdicion(false)
     setPartidoId(null)
     setModalAbierto(false)
     setMostrarFormulario(true)
   }
 
-  const [mostrarFormulario, setMostrarFormulario] = useState(false)
-
-  const guardarPartido = () => {
-    if (
-      !nuevoPartido.rival.trim() ||
-      !nuevoPartido.fecha ||
-      !equipoSeleccionado
-    ) {
-      alert('Completa el rival y la fecha del partido.')
-      return
-    }
-
-    if (modoEdicion && partidoId !== null) {
-      setPartidos(actuales =>
-        actuales.map(partido =>
-          partido.id === partidoId
-            ? { ...partido, ...nuevoPartido }
-            : partido
-        )
-      )
-
-      setMostrarFormulario(false)
-      return
-    }
-
-    const partido = {
-      id: Date.now(),
-      equipoId: equipoSeleccionado.id,
-      ...nuevoPartido,
-      golesFavor: null,
-      golesContra: null,
-      estado: 'Programado',
-      prepartido: { ...informesIniciales },
-      postpartido: { ...informePostInicial },
-      convocados: [],
-      asistencia: {},
-      evaluaciones: {}
-    }
-
-    setPartidos(actuales => [...actuales, partido])
-    setMostrarFormulario(false)
-  }
-
   const editarPartido = () => {
+    if (!partidoSeleccionado) return
+
     setNuevoPartido({
       rival: partidoSeleccionado.rival,
       fecha: partidoSeleccionado.fecha,
@@ -315,74 +530,347 @@ function Partidos() {
     setMostrarFormulario(true)
   }
 
-  // ====================================================
-  // CONVOCATORIA
-  // ====================================================
+  // ----------------------------------------------------
+  // GUARDAR PARTIDO EN SUPABASE
+  // ----------------------------------------------------
 
-  const alternarConvocado = jugador => {
-    const actuales = partidoSeleccionado.convocados || []
+  const guardarPartido = async () => {
+
+    if (
+      !nuevoPartido.rival.trim() ||
+      !nuevoPartido.fecha ||
+      !equipoSeleccionado
+    ) {
+      alert('Completa el rival y la fecha del partido.')
+      return
+    }
+
+    setGuardando(true)
+
+    try {
+
+      const datosBD = {
+        rival: nuevoPartido.rival.trim(),
+        fecha: nuevoPartido.fecha,
+        hora: nuevoPartido.hora || null,
+        pista: nuevoPartido.pista.trim() || null,
+        local_visitante: nuevoPartido.localVisitante,
+        equipo_id: equipoSeleccionado.id
+      }
+
+      if (modoEdicion && partidoId) {
+
+        const { error } = await supabase
+          .from('partidos')
+          .update(datosBD)
+          .eq('id', partidoId)
+
+        if (error) throw error
+
+        alert('Partido actualizado correctamente.')
+
+      } else {
+
+        const {
+          data: { user },
+          error: userError
+        } = await supabase.auth.getUser()
+
+        if (userError) throw userError
+        if (!user) throw new Error('No hay un usuario autenticado.')
+
+        const { error } = await supabase
+          .from('partidos')
+          .insert({
+            ...datosBD,
+            estado: 'pendiente',
+            created_by: user.id
+          })
+
+        if (error) throw error
+
+        alert('Partido creado correctamente.')
+      }
+
+      setMostrarFormulario(false)
+      setPartidoId(null)
+
+      await cargarDatos()
+
+    } catch (error) {
+
+      console.error('Error guardando partido:', error)
+
+      alert(
+        error.message || 'No se pudo guardar el partido.'
+      )
+
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  // ----------------------------------------------------
+  // CONVOCATORIA CONECTADA A SUPABASE
+  // ----------------------------------------------------
+
+  const alternarConvocado = async jugador => {
+
+    if (!partidoSeleccionado || guardando) return
+
+    const partido = partidoSeleccionado
+    const actuales = partido.convocados || []
     const estaConvocado = actuales.includes(jugador.id)
 
-    if (estaConvocado) {
-      actualizarPartido(
-        'convocados',
-        actuales.filter(id => id !== jugador.id)
-      )
-      return
-    }
+    const convocatoriaId =
+      partido.convocatoriasBD?.[jugador.id]
 
-    const limite =
-      jugador.posicion === 'portero' ? 2 : 8
+    try {
 
-    const total = actuales.filter(id => {
-      const seleccionado = jugadoresEquipo.find(j => j.id === id)
-      return seleccionado?.posicion === jugador.posicion
-    }).length
+      setGuardando(true)
 
-    if (total >= limite) {
-      alert(
-        jugador.posicion === 'portero'
-          ? 'La convocatoria admite un máximo de 2 porteros.'
-          : 'La convocatoria admite un máximo de 8 jugadores de campo.'
-      )
-      return
-    }
+      if (estaConvocado) {
 
-    actualizarPartido('convocados', [...actuales, jugador.id])
-  }
+        // Se conserva el registro histórico.
+        // No se elimina de la base de datos.
 
-  // ====================================================
-  // ASISTENCIA
-  // ====================================================
+        if (convocatoriaId) {
+          const { error } = await supabase
+            .from('convocatorias')
+            .update({
+              estado: 'descartado'
+            })
+            .eq('id', convocatoriaId)
 
-  const cambiarAsistencia = (jugadorId, estado) => {
-    actualizarObjetoPartido(
-      'asistencia',
-      jugadorId,
-      estado
-    )
-  }
+          if (error) throw error
+        }
 
-  // ====================================================
-  // EVALUACIONES
-  // ====================================================
+        setPartidos(actualesPartidos =>
+          actualesPartidos.map(p =>
+            p.id === partido.id
+              ? {
+                  ...p,
+                  convocados: p.convocados.filter(
+                    id => id !== jugador.id
+                  )
+                }
+              : p
+          )
+        )
 
-  const cambiarEvaluacion = (jugadorId, criterio, nota) => {
-    const evaluaciones = {
-      ...(partidoSeleccionado.evaluaciones || {}),
-      [jugadorId]: {
-        ...(partidoSeleccionado.evaluaciones?.[jugadorId] || {}),
-        [criterio]: nota
+        return
       }
+
+      // Comprobar límites.
+
+      const limite = jugador.posicion === 'portero' ? 2 : 8
+
+      const total = actuales.filter(id => {
+        const seleccionado = jugadoresEquipo.find(
+          j => j.id === id
+        )
+
+        return seleccionado?.posicion === jugador.posicion
+      }).length
+
+      if (total >= limite) {
+        alert(
+          jugador.posicion === 'portero'
+            ? 'La convocatoria admite un máximo de 2 porteros.'
+            : 'La convocatoria admite un máximo de 8 jugadores de campo.'
+        )
+
+        return
+      }
+
+      // Crear o reactivar convocatoria.
+
+      const datosConvocatoria = {
+        partido_id: partido.id,
+        jugador_id: jugador.id,
+        estado: 'convocado',
+        es_portero: jugador.posicion === 'portero',
+        dorsal:
+          jugador.dorsal === '--'
+            ? null
+            : Number(jugador.dorsal)
+      }
+
+      const { data, error } = await supabase
+        .from('convocatorias')
+        .upsert(datosConvocatoria, {
+          onConflict: 'partido_id,jugador_id'
+        })
+        .select('id, jugador_id')
+        .single()
+
+      if (error) throw error
+
+      setPartidos(actualesPartidos =>
+        actualesPartidos.map(p =>
+          p.id === partido.id
+            ? {
+                ...p,
+                convocados: [
+                  ...(p.convocados || []),
+                  jugador.id
+                ],
+                convocatoriasBD: {
+                  ...p.convocatoriasBD,
+                  [jugador.id]: data.id
+                },
+                asistencia: {
+                  ...p.asistencia,
+                  [jugador.id]: 'pendiente'
+                }
+              }
+            : p
+        )
+      )
+
+    } catch (error) {
+
+      console.error('Error guardando convocatoria:', error)
+
+      alert(
+        error.message || 'No se pudo actualizar la convocatoria.'
+      )
+
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  // ----------------------------------------------------
+  // ASISTENCIA CONECTADA A SUPABASE
+  // ----------------------------------------------------
+
+  const cambiarAsistencia = async (jugadorId, estado) => {
+
+    if (!partidoSeleccionado || guardando) return
+
+    const convocatoriaId =
+      partidoSeleccionado.convocatoriasBD?.[jugadorId]
+
+    if (!convocatoriaId) {
+      alert('No se encuentra la convocatoria de este jugador.')
+      return
     }
 
-    actualizarPartido('evaluaciones', evaluaciones)
+    try {
+
+      setGuardando(true)
+
+      const { error } = await supabase
+        .from('convocatorias')
+        .update({
+          asistencia: asistenciaHaciaBD(estado)
+        })
+        .eq('id', convocatoriaId)
+
+      if (error) throw error
+
+      actualizarObjetoPartido(
+        'asistencia',
+        jugadorId,
+        estado
+      )
+
+    } catch (error) {
+
+      console.error('Error guardando asistencia:', error)
+
+      alert(
+        error.message || 'No se pudo guardar la asistencia.'
+      )
+
+    } finally {
+      setGuardando(false)
+    }
   }
+
+  // ----------------------------------------------------
+  // EVALUACIONES CONECTADAS A SUPABASE
+  // ----------------------------------------------------
+
+  const cambiarEvaluacion = async (jugadorId, criterio, nota) => {
+
+    if (!partidoSeleccionado || guardando) return
+
+    const convocatoriaId =
+      partidoSeleccionado.convocatoriasBD?.[jugadorId]
+
+    if (!convocatoriaId) {
+      alert('Este jugador todavía no tiene una convocatoria guardada.')
+      return
+    }
+
+    const evaluacionesActuales =
+      partidoSeleccionado.evaluaciones?.[jugadorId] || {}
+
+    const nuevosCriterios = {
+      ...evaluacionesActuales,
+      [criterio]: nota
+    }
+
+    try {
+
+      setGuardando(true)
+
+      const {
+        data: { user },
+        error: userError
+      } = await supabase.auth.getUser()
+
+      if (userError) throw userError
+      if (!user) {
+        throw new Error('No hay un usuario autenticado.')
+      }
+
+      const { error } = await supabase
+        .from('evaluaciones_partido')
+        .upsert(
+          {
+            convocatoria_id: convocatoriaId,
+            criterios: nuevosCriterios,
+            evaluado_por: user.id
+          },
+          {
+            onConflict: 'convocatoria_id'
+          }
+        )
+
+      if (error) throw error
+
+      actualizarPartido('evaluaciones', {
+        ...partidoSeleccionado.evaluaciones,
+        [jugadorId]: nuevosCriterios
+      })
+
+    } catch (error) {
+
+      console.error('Error guardando evaluación:', error)
+
+      alert(
+        error.message || 'No se pudo guardar la evaluación.'
+      )
+
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  // ----------------------------------------------------
+  // MEDIA DE EVALUACIÓN
+  // ----------------------------------------------------
 
   const obtenerMedia = jugadorId => {
+
     const notas = Object.values(
-      partidoSeleccionado.evaluaciones?.[jugadorId] || {}
-    ).filter(nota => typeof nota === 'number')
+      partidoSeleccionado?.evaluaciones?.[jugadorId] || {}
+    ).filter(nota =>
+      typeof nota === 'number' && nota >= 1 && nota <= 5
+    )
 
     if (!notas.length) return '--'
 
@@ -392,11 +880,94 @@ function Partidos() {
     ).toFixed(2)
   }
 
+  // ----------------------------------------------------
+  // ACTUALIZAR RESULTADO Y ESTADO EN SUPABASE
+  // ----------------------------------------------------
+
+  const guardarResultado = async (estado = null) => {
+
+    if (!partidoSeleccionado || guardando) return
+
+    setGuardando(true)
+
+    try {
+
+      const datos = {
+        goles_favor: partidoSeleccionado.golesFavor,
+        goles_contra: partidoSeleccionado.golesContra
+      }
+
+      if (estado) {
+        datos.estado = estadoHaciaBD(estado)
+      }
+
+      const { error } = await supabase
+        .from('partidos')
+        .update(datos)
+        .eq('id', partidoSeleccionado.id)
+
+      if (error) throw error
+
+      await cargarDatos()
+
+      alert(
+        estado === 'Finalizado'
+          ? 'Partido finalizado correctamente.'
+          : 'Resultado guardado correctamente.'
+      )
+
+    } catch (error) {
+
+      console.error('Error guardando resultado:', error)
+
+      alert(
+        error.message || 'No se pudo guardar el resultado.'
+      )
+
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  // ====================================================
+  // CARGANDO
+  // ====================================================
+
+  if (cargando) {
+    return (
+      <div className="matches-page">
+        <div className="match-information-card">
+          <p>Conectando con Supabase y cargando partidos...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (errorCarga) {
+    return (
+      <div className="matches-page">
+        <div className="match-information-card">
+          <h3>No se pudieron cargar los partidos</h3>
+          <p>{errorCarga}</p>
+
+          <button
+            type="button"
+            className="match-save-button"
+            onClick={cargarDatos}
+          >
+            Reintentar
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   // ====================================================
   // DETALLE DEL PARTIDO
   // ====================================================
 
   if (partidoSeleccionado) {
+
     const partido = partidoSeleccionado
 
     const resultadoDisponible =
@@ -450,6 +1021,7 @@ function Partidos() {
             </div>
 
             <div className="match-score">
+
               {resultadoDisponible ? (
                 <strong>
                   {partido.golesFavor}
@@ -465,6 +1037,7 @@ function Partidos() {
                   ? 'Resultado final'
                   : 'Partido pendiente'}
               </small>
+
             </div>
 
             <div className="match-team">
@@ -531,7 +1104,7 @@ function Partidos() {
           </div>
         </div>
 
-        {/* NAVEGACIÓN DE APARTADOS */}
+        {/* PESTAÑAS */}
 
         <div className="match-tabs">
 
@@ -555,9 +1128,7 @@ function Partidos() {
 
         </div>
 
-        {/* =================================================
-            PREPARTIDO
-        ================================================= */}
+        {/* PREPARTIDO */}
 
         {pestana === 'prepartido' && (
 
@@ -631,9 +1202,7 @@ function Partidos() {
           </div>
         )}
 
-        {/* =================================================
-            CONVOCATORIA
-        ================================================= */}
+        {/* CONVOCATORIA */}
 
         {pestana === 'convocatoria' && (
 
@@ -665,88 +1234,61 @@ function Partidos() {
 
             </div>
 
-            <div className="match-roster-section">
+            {[
+              { posicion: 'campo', titulo: 'Jugadores de campo' },
+              { posicion: 'portero', titulo: 'Porteros' }
+            ].map(grupo => (
 
-              <h4>Jugadores de campo</h4>
+              <div className="match-roster-section" key={grupo.posicion}>
 
-              <div className="match-roster-grid">
+                <h4>{grupo.titulo}</h4>
 
-                {jugadoresEquipo
-                  .filter(j => j.posicion === 'campo')
-                  .map(jugador => {
+                <div className="match-roster-grid">
 
-                    const seleccionado =
-                      partido.convocados.includes(jugador.id)
+                  {jugadoresEquipo
+                    .filter(j => j.posicion === grupo.posicion)
+                    .map(jugador => {
 
-                    return (
-                      <button
-                        type="button"
-                        key={jugador.id}
-                        className={`match-roster-player ${seleccionado ? 'selected' : ''}`}
-                        onClick={() => alternarConvocado(jugador)}
-                      >
+                      const seleccionado =
+                        partido.convocados.includes(jugador.id)
 
-                        <span className="match-roster-number">
-                          {jugador.dorsal}
-                        </span>
+                      return (
+                        <button
+                          type="button"
+                          key={jugador.id}
+                          disabled={guardando}
+                          className={`match-roster-player ${seleccionado ? 'selected' : ''}`}
+                          onClick={() => alternarConvocado(jugador)}
+                        >
 
-                        <span className="match-roster-name">
-                          {jugador.nombre}
-                        </span>
+                          <span className="match-roster-number">
+                            {jugador.dorsal}
+                          </span>
 
-                        <i className={`bi ${seleccionado ? 'bi-check-circle-fill' : 'bi-circle'}`}></i>
+                          <span className="match-roster-name">
+                            {jugador.nombre}
+                          </span>
 
-                      </button>
-                    )
-                  })}
+                          <i className={`bi ${seleccionado ? 'bi-check-circle-fill' : 'bi-circle'}`}></i>
 
+                        </button>
+                      )
+                    })}
+
+                </div>
               </div>
-            </div>
+            ))}
 
-            <div className="match-roster-section">
-
-              <h4>Porteros</h4>
-
-              <div className="match-roster-grid">
-
-                {jugadoresEquipo
-                  .filter(j => j.posicion === 'portero')
-                  .map(jugador => {
-
-                    const seleccionado =
-                      partido.convocados.includes(jugador.id)
-
-                    return (
-                      <button
-                        type="button"
-                        key={jugador.id}
-                        className={`match-roster-player ${seleccionado ? 'selected' : ''}`}
-                        onClick={() => alternarConvocado(jugador)}
-                      >
-
-                        <span className="match-roster-number">
-                          {jugador.dorsal}
-                        </span>
-
-                        <span className="match-roster-name">
-                          {jugador.nombre}
-                        </span>
-
-                        <i className={`bi ${seleccionado ? 'bi-check-circle-fill' : 'bi-circle'}`}></i>
-
-                      </button>
-                    )
-                  })}
-
-              </div>
-            </div>
+            {jugadoresEquipo.length === 0 && (
+              <p className="match-placeholder">
+                No hay jugadores activos inscritos en este equipo y temporada.
+              </p>
+            )}
 
           </div>
         )}
 
-        {/* =================================================
-            ASISTENCIA
-        ================================================= */}
+        {/* ASISTENCIA */}
 
         {pestana === 'asistencia' && (
 
@@ -760,9 +1302,11 @@ function Partidos() {
             </div>
 
             {convocados.length === 0 ? (
+
               <p className="match-placeholder">
                 Primero debes seleccionar los jugadores convocados.
               </p>
+
             ) : (
 
               <div className="match-attendance-list">
@@ -777,7 +1321,6 @@ function Partidos() {
 
                       <div className="match-attendance-player">
                         <span>{jugador.dorsal}</span>
-
                         <strong>{jugador.nombre}</strong>
 
                         <small>
@@ -791,12 +1334,14 @@ function Partidos() {
 
                         {[
                           { id: 'asiste', label: 'Asiste', icon: 'bi-check-circle' },
+                          { id: 'tarde', label: 'Llega tarde', icon: 'bi-clock-history' },
                           { id: 'no_asiste', label: 'No asiste', icon: 'bi-x-circle' },
-                          { id: 'pendiente', label: 'Pendiente', icon: 'bi-clock' }
+                          { id: 'pendiente', label: 'Pendiente', icon: 'bi-hourglass' }
                         ].map(opcion => (
                           <button
                             type="button"
                             key={opcion.id}
+                            disabled={guardando}
                             className={estado === opcion.id ? `active ${opcion.id}` : ''}
                             onClick={() =>
                               cambiarAsistencia(jugador.id, opcion.id)
@@ -819,9 +1364,7 @@ function Partidos() {
           </div>
         )}
 
-        {/* =================================================
-            EVALUACIÓN
-        ================================================= */}
+        {/* EVALUACIÓN */}
 
         {pestana === 'evaluacion' && (
 
@@ -839,9 +1382,11 @@ function Partidos() {
             </div>
 
             {convocados.length === 0 ? (
+
               <p className="match-placeholder">
                 Primero debes seleccionar los jugadores convocados.
               </p>
+
             ) : (
 
               <div className="match-evaluations">
@@ -889,6 +1434,7 @@ function Partidos() {
                                 <button
                                   type="button"
                                   key={valor}
+                                  disabled={guardando}
                                   className={nota === valor ? 'active' : ''}
                                   onClick={() =>
                                     cambiarEvaluacion(
@@ -920,9 +1466,7 @@ function Partidos() {
           </div>
         )}
 
-        {/* =================================================
-            POSTPARTIDO
-        ================================================= */}
+        {/* POSTPARTIDO */}
 
         {pestana === 'postpartido' && (
 
@@ -963,7 +1507,6 @@ function Partidos() {
                 <div className="match-report-field" key={apartado.id}>
 
                   <label>{apartado.title}</label>
-
                   <small>{apartado.description}</small>
 
                   <textarea
@@ -993,6 +1536,7 @@ function Partidos() {
 
                 <div>
                   <label>Goles CD Patinalon</label>
+
                   <input
                     type="number"
                     min="0"
@@ -1010,6 +1554,7 @@ function Partidos() {
 
                 <div>
                   <label>Goles rival</label>
+
                   <input
                     type="number"
                     min="0"
@@ -1027,13 +1572,19 @@ function Partidos() {
 
               <button
                 type="button"
+                className="match-save-button"
+                disabled={guardando}
+                onClick={() => guardarResultado()}
+              >
+                <i className="bi bi-save"></i>
+                Guardar resultado
+              </button>
+
+              <button
+                type="button"
                 className="match-finish-button"
-                onClick={() =>
-                  actualizarPartido(
-                    'estado',
-                    'Finalizado'
-                  )
-                }
+                disabled={guardando}
+                onClick={() => guardarResultado('Finalizado')}
               >
                 <i className="bi bi-check-circle"></i>
                 Marcar partido como finalizado
@@ -1047,11 +1598,13 @@ function Partidos() {
         {/* FORMULARIO EDICIÓN */}
 
         {mostrarFormulario && (
+
           <div className="training-modal-overlay">
 
             <div className="training-modal">
 
               <div className="training-modal-header">
+
                 <div>
                   <span className="page-eyebrow">
                     GESTIÓN DE PARTIDOS
@@ -1067,11 +1620,13 @@ function Partidos() {
                 >
                   <i className="bi bi-x-lg"></i>
                 </button>
+
               </div>
 
               <div className="training-form-content training-match-form">
 
                 <label>Rival</label>
+
                 <input
                   value={nuevoPartido.rival}
                   onChange={e =>
@@ -1083,6 +1638,7 @@ function Partidos() {
                 />
 
                 <label>Fecha</label>
+
                 <input
                   type="date"
                   value={nuevoPartido.fecha}
@@ -1095,6 +1651,7 @@ function Partidos() {
                 />
 
                 <label>Hora</label>
+
                 <input
                   type="time"
                   value={nuevoPartido.hora}
@@ -1107,6 +1664,7 @@ function Partidos() {
                 />
 
                 <label>Pista</label>
+
                 <input
                   value={nuevoPartido.pista}
                   onChange={e =>
@@ -1118,6 +1676,7 @@ function Partidos() {
                 />
 
                 <label>Condición</label>
+
                 <select
                   value={nuevoPartido.localVisitante}
                   onChange={e =>
@@ -1132,6 +1691,7 @@ function Partidos() {
                 </select>
 
                 <div className="match-form-actions">
+
                   <button
                     type="button"
                     className="match-cancel-button"
@@ -1143,10 +1703,12 @@ function Partidos() {
                   <button
                     type="button"
                     className="match-save-button"
+                    disabled={guardando}
                     onClick={guardarPartido}
                   >
-                    Guardar cambios
+                    {guardando ? 'Guardando...' : 'Guardar cambios'}
                   </button>
+
                 </div>
 
               </div>
@@ -1164,6 +1726,7 @@ function Partidos() {
   // ====================================================
 
   return (
+
     <div className="matches-page">
 
       <div className="trainings-heading">
@@ -1187,6 +1750,7 @@ function Partidos() {
           const partidosEquipo = obtenerPartidosEquipo(equipo.id)
 
           return (
+
             <button
               type="button"
               className="match-team-card"
@@ -1207,10 +1771,17 @@ function Partidos() {
               <span>Consultar partidos →</span>
 
             </button>
+
           )
         })}
 
       </div>
+
+      {equipos.length === 0 && (
+        <div className="match-information-card">
+          <p>No hay equipos disponibles para tu usuario.</p>
+        </div>
+      )}
 
       {/* LISTADO DE PARTIDOS */}
 
@@ -1272,7 +1843,7 @@ function Partidos() {
                     <strong>{partido.rival}</strong>
 
                     <small>
-                      {partido.fecha} · {partido.hora}
+                      {partido.fecha} · {partido.hora || '--:--'}
                     </small>
                   </div>
 
@@ -1283,6 +1854,12 @@ function Partidos() {
                 </button>
 
               ))}
+
+              {obtenerPartidosEquipo(equipoSeleccionado.id).length === 0 && (
+                <p className="match-placeholder">
+                  Todavía no hay partidos registrados para este equipo.
+                </p>
+              )}
 
             </div>
 
@@ -1307,6 +1884,7 @@ function Partidos() {
                 </span>
 
                 <h2>Nuevo partido</h2>
+
                 <p>{equipoSeleccionado?.nombre}</p>
               </div>
 
@@ -1323,6 +1901,7 @@ function Partidos() {
             <div className="training-form-content">
 
               <label>Rival</label>
+
               <input
                 value={nuevoPartido.rival}
                 onChange={e =>
@@ -1335,6 +1914,7 @@ function Partidos() {
               />
 
               <label>Fecha</label>
+
               <input
                 type="date"
                 value={nuevoPartido.fecha}
@@ -1347,6 +1927,7 @@ function Partidos() {
               />
 
               <label>Hora</label>
+
               <input
                 type="time"
                 value={nuevoPartido.hora}
@@ -1359,6 +1940,7 @@ function Partidos() {
               />
 
               <label>Pista</label>
+
               <input
                 value={nuevoPartido.pista}
                 onChange={e =>
@@ -1371,6 +1953,7 @@ function Partidos() {
               />
 
               <label>Condición</label>
+
               <select
                 value={nuevoPartido.localVisitante}
                 onChange={e =>
@@ -1397,9 +1980,10 @@ function Partidos() {
                 <button
                   type="button"
                   className="match-save-button"
+                  disabled={guardando}
                   onClick={guardarPartido}
                 >
-                  Crear partido
+                  {guardando ? 'Guardando...' : 'Crear partido'}
                 </button>
 
               </div>

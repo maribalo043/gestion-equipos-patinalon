@@ -1,68 +1,26 @@
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import FichaJugador from './FichaJugador'
+import { supabase } from '../../lib/supabase.js'
 
 // ======================================================
-// DATOS PROVISIONALES
+// CONFIGURACIÓN
 // ======================================================
-
-const equiposIniciales = [
-  {
-    id: 1,
-    nombre: 'Benjamín',
-    categoria: 'Benjamín',
-    temporada: '2026/2027',
-    observaciones: '',
-  },
-  {
-    id: 2,
-    nombre: 'Infantil',
-    categoria: 'Infantil',
-    temporada: '2026/2027',
-    observaciones: '',
-  },
-]
-
-// Las personas se guardan una sola vez.
-// Sus distintas inscripciones se gestionan por separado.
-
-const personasIniciales = [
-  { id: 1, nombre: 'Jugador Benjamín 1' },
-  { id: 2, nombre: 'Jugador Benjamín 2' },
-  { id: 3, nombre: 'Jugador Benjamín 3' },
-  { id: 4, nombre: 'Jugador Benjamín 4' },
-  { id: 5, nombre: 'Jugador Infantil 1' },
-  { id: 6, nombre: 'Jugador Infantil 2' },
-  { id: 7, nombre: 'Jugador Infantil 3' },
-  { id: 8, nombre: 'Jugador Infantil 4' },
-]
-
-// Cada inscripción representa la participación de una persona
-// en un equipo concreto durante una temporada.
-
-const inscripcionesIniciales = [
-  { id: 1, personaId: 1, equipoId: 1, dorsal: 4, posicion: 'Jugador de campo', estado: 'Activo', tipo: 'Principal', observaciones: '' },
-  { id: 2, personaId: 2, equipoId: 1, dorsal: 7, posicion: 'Jugador de campo', estado: 'Activo', tipo: 'Principal', observaciones: '' },
-  { id: 3, personaId: 3, equipoId: 1, dorsal: 10, posicion: 'Portero', estado: 'Activo', tipo: 'Principal', observaciones: '' },
-  { id: 4, personaId: 4, equipoId: 1, dorsal: 12, posicion: 'Jugador de campo', estado: 'Activo', tipo: 'Principal', observaciones: '' },
-
-  { id: 5, personaId: 5, equipoId: 2, dorsal: 3, posicion: 'Jugador de campo', estado: 'Activo', tipo: 'Principal', observaciones: '' },
-  { id: 6, personaId: 6, equipoId: 2, dorsal: 6, posicion: 'Portero', estado: 'Activo', tipo: 'Principal', observaciones: '' },
-  { id: 7, personaId: 7, equipoId: 2, dorsal: 9, posicion: 'Jugador de campo', estado: 'Activo', tipo: 'Principal', observaciones: '' },
-  { id: 8, personaId: 8, equipoId: 2, dorsal: 11, posicion: 'Jugador de campo', estado: 'Activo', tipo: 'Principal', observaciones: '' },
-
-  // Ejemplo: el primer jugador también dobla en Infantil.
-  { id: 9, personaId: 1, equipoId: 2, dorsal: 14, posicion: 'Jugador de campo', estado: 'Activo', tipo: 'Dobla', observaciones: 'Participa también con Infantil.' },
-]
 
 const categoriasDisponibles = [
   'Escuela',
   'Prebenjamín',
   'Benjamín',
   'Alevín',
+  'Alevín Femenino',
   'Infantil',
+  'Infantil Femenino',
   'Juvenil',
-  'Senior',
+  'Juvenil Femenino',
+  'Junior',
+  'Senior Masculino',
+  'Senior Femenino',
+  'OK Liga Bronce',
   'Otra',
 ]
 
@@ -74,7 +32,7 @@ const posicionesDisponibles = [
 const formularioEquipoInicial = {
   nombre: '',
   categoria: '',
-  temporada: '2026/2027',
+  temporadaId: '',
   observaciones: '',
 }
 
@@ -88,16 +46,39 @@ const formularioJugadorInicial = {
   observaciones: '',
 }
 
+const fechaHoy = () => {
+  const fecha = new Date()
+  const año = fecha.getFullYear()
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0')
+  const dia = String(fecha.getDate()).padStart(2, '0')
+  return `${año}-${mes}-${dia}`
+}
+
+const nombreCompleto = jugador =>
+  `${jugador.nombre || ''} ${jugador.apellidos || ''}`.trim()
+
+const tipoDesdeBD = tipo =>
+  tipo === 'dobla' ? 'Dobla' : 'Principal'
+
+const tipoHaciaBD = tipo =>
+  tipo === 'Dobla' ? 'dobla' : 'principal'
+
 // ======================================================
 // COMPONENTE
 // ======================================================
 
 function Equipos() {
-  const [equipos, setEquipos] = useState(equiposIniciales)
-  const [personas, setPersonas] = useState(personasIniciales)
-  const [inscripciones, setInscripciones] = useState(inscripcionesIniciales)
-  const [jugadorSeleccionado, setJugadorSeleccionado] = useState(null)
+  const [equipos, setEquipos] = useState([])
+  const [temporadasBD, setTemporadasBD] = useState([])
+  const [personas, setPersonas] = useState([])
+  const [inscripciones, setInscripciones] = useState([])
 
+  const [clubId, setClubId] = useState(null)
+  const [cargando, setCargando] = useState(true)
+  const [guardando, setGuardando] = useState(false)
+  const [errorGeneral, setErrorGeneral] = useState('')
+
+  const [jugadorSeleccionado, setJugadorSeleccionado] = useState(null)
   const [equipoSeleccionado, setEquipoSeleccionado] = useState(null)
 
   const [busqueda, setBusqueda] = useState('')
@@ -115,11 +96,148 @@ function Equipos() {
   const [errorJugador, setErrorJugador] = useState('')
 
   // ======================================================
+  // CARGAR DATOS DE SUPABASE
+  // ======================================================
+
+  const cargarDatos = async () => {
+    setCargando(true)
+    setErrorGeneral('')
+
+    try {
+      const { data: usuarioData, error: usuarioError } =
+        await supabase.auth.getUser()
+
+      if (usuarioError) throw usuarioError
+
+      const usuario = usuarioData?.user
+
+      if (!usuario) {
+        throw new Error('No hay una sesión iniciada.')
+      }
+
+      // Obtener el club del usuario conectado.
+      const { data: perfil, error: perfilError } = await supabase
+        .from('perfiles')
+        .select('club_id')
+        .eq('id', usuario.id)
+        .single()
+
+      if (perfilError) throw perfilError
+
+      if (!perfil?.club_id) {
+        throw new Error('El perfil no tiene un club asignado.')
+      }
+
+      const idClub = perfil.club_id
+      setClubId(idClub)
+
+      // Temporadas del club.
+      const { data: temporadasData, error: temporadasError } =
+        await supabase
+          .from('temporadas')
+          .select('*')
+          .eq('club_id', idClub)
+          .order('fecha_inicio', { ascending: false })
+
+      if (temporadasError) throw temporadasError
+
+      const temporadas = temporadasData || []
+      setTemporadasBD(temporadas)
+
+      const temporadasIds = temporadas.map(t => t.id)
+
+      // Equipos de esas temporadas.
+      let equiposData = []
+
+      if (temporadasIds.length > 0) {
+        const { data, error } = await supabase
+          .from('equipos')
+          .select('*')
+          .in('temporada_id', temporadasIds)
+          .order('nombre')
+
+        if (error) throw error
+        equiposData = data || []
+      }
+
+      const temporadasPorId = new Map(
+        temporadas.map(t => [t.id, t])
+      )
+
+      const equiposAdaptados = equiposData.map(equipo => ({
+        ...equipo,
+        temporadaId: equipo.temporada_id,
+        temporada: temporadasPorId.get(equipo.temporada_id)?.nombre || '',
+      }))
+
+      setEquipos(equiposAdaptados)
+
+      // Jugadores del club.
+      const { data: jugadoresData, error: jugadoresError } =
+        await supabase
+          .from('jugadores')
+          .select('*')
+          .eq('club_id', idClub)
+          .order('nombre')
+
+      if (jugadoresError) throw jugadoresError
+
+      setPersonas(jugadoresData || [])
+
+      // Inscripciones de los equipos.
+      let inscripcionesData = []
+
+      const equiposIds = equiposData.map(e => e.id)
+
+      if (equiposIds.length > 0) {
+        const { data, error } = await supabase
+          .from('jugadores_equipos')
+          .select('*')
+          .in('equipo_id', equiposIds)
+
+        if (error) throw error
+        inscripcionesData = data || []
+      }
+
+      const inscripcionesAdaptadas = inscripcionesData.map(item => ({
+        ...item,
+        personaId: item.jugador_id,
+        equipoId: item.equipo_id,
+        temporadaId: item.temporada_id,
+        dorsal: item.dorsal,
+        posicion: item.posicion || 'Jugador de campo',
+        estado: item.fecha_baja ? 'Inactivo' : 'Activo',
+        tipo: tipoDesdeBD(item.tipo),
+        observaciones: item.observaciones || '',
+      }))
+
+      setInscripciones(inscripcionesAdaptadas)
+
+      // Mantener seleccionados los registros actualizados.
+      setEquipoSeleccionado(actual => {
+        if (!actual) return null
+        return equiposAdaptados.find(e => e.id === actual.id) || null
+      })
+    } catch (error) {
+      console.error('Error cargando equipos:', error)
+      setErrorGeneral(
+        error.message || 'No se pudieron cargar los datos.'
+      )
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  useEffect(() => {
+    cargarDatos()
+  }, [])
+
+  // ======================================================
   // TEMPORADAS Y EQUIPOS
   // ======================================================
 
   const temporadas = useMemo(() => {
-    return [...new Set(equipos.map(equipo => equipo.temporada))]
+    return [...new Set(equipos.map(e => e.temporada).filter(Boolean))]
       .sort((a, b) => b.localeCompare(a))
   }, [equipos])
 
@@ -149,57 +267,56 @@ function Equipos() {
     if (!equipoSeleccionado) return []
 
     return inscripciones
-      .filter(inscripcion => inscripcion.equipoId === equipoSeleccionado.id)
-      .map(inscripcion => {
-        const persona = personas.find(
-          p => p.id === inscripcion.personaId
-        )
+      .filter(item =>
+        item.equipoId === equipoSeleccionado.id &&
+        !item.fecha_baja
+      )
+      .map(item => {
+        const persona = personas.find(p => p.id === item.personaId)
 
         return {
-          ...inscripcion,
-          nombre: persona?.nombre || 'Jugador desconocido',
+          ...item,
+          nombre: persona ? nombreCompleto(persona) : 'Jugador desconocido',
+          jugadorActivo: persona?.activo !== false,
         }
       })
-      .sort((a, b) => {
-        const dorsalA = a.dorsal ?? 999
-        const dorsalB = b.dorsal ?? 999
-
-        return dorsalA - dorsalB
-      })
+      .sort((a, b) => (a.dorsal ?? 999) - (b.dorsal ?? 999))
   }, [inscripciones, personas, equipoSeleccionado])
 
   const jugadoresActivos = inscripcionesDelEquipo.filter(
-    inscripcion => inscripcion.estado === 'Activo'
+    item => item.jugadorActivo
   ).length
 
   const jugadoresPrincipales = inscripcionesDelEquipo.filter(
-    inscripcion => inscripcion.tipo === 'Principal'
+    item => item.tipo === 'Principal'
   ).length
 
   const jugadoresQueDoban = inscripcionesDelEquipo.filter(
-    inscripcion => inscripcion.tipo === 'Dobla'
+    item => item.tipo === 'Dobla'
   ).length
 
   // ======================================================
-  // ESTADÍSTICAS GENERALES
+  // ESTADÍSTICAS
   // ======================================================
 
   const totalEquipos = equipos.length
 
-  const temporadaActual = '2026/2027'
+  const temporadaActual = temporadasBD.find(t => t.activa)?.nombre ||
+    temporadasBD[0]?.nombre ||
+    ''
 
   const equiposTemporadaActual = equipos.filter(
     equipo => equipo.temporada === temporadaActual
   ).length
 
   const categoriasRegistradas = new Set(
-    equipos.map(equipo => equipo.categoria)
+    equipos.map(e => e.categoria)
   ).size
 
   const totalPersonas = personas.length
 
   // ======================================================
-  // FORMULARIO DE EQUIPOS
+  // UTILIDADES
   // ======================================================
 
   const actualizarCampoEquipo = e => {
@@ -213,135 +330,6 @@ function Equipos() {
     setErrorEquipo('')
   }
 
-  const abrirModalEquipo = () => {
-    setEquipoEditando(null)
-    setFormularioEquipo({ ...formularioEquipoInicial })
-    setErrorEquipo('')
-    setModalEquipoAbierto(true)
-  }
-
-  const abrirEdicionEquipo = equipo => {
-    setEquipoEditando(equipo)
-
-    setFormularioEquipo({
-      nombre: equipo.nombre,
-      categoria: equipo.categoria,
-      temporada: equipo.temporada,
-      observaciones: equipo.observaciones || '',
-    })
-
-    setErrorEquipo('')
-    setModalEquipoAbierto(true)
-  }
-
-  const cerrarModalEquipo = () => {
-    setModalEquipoAbierto(false)
-    setEquipoEditando(null)
-    setFormularioEquipo({ ...formularioEquipoInicial })
-    setErrorEquipo('')
-  }
-
-  const guardarEquipo = e => {
-    e.preventDefault()
-
-    const nombre = formularioEquipo.nombre.trim()
-    const temporada = formularioEquipo.temporada.trim()
-
-    if (!nombre) {
-      setErrorEquipo('Debes introducir el nombre del equipo.')
-      return
-    }
-
-    if (!formularioEquipo.categoria) {
-      setErrorEquipo('Debes seleccionar una categoría.')
-      return
-    }
-
-    if (!/^\d{4}\/\d{4}$/.test(temporada)) {
-      setErrorEquipo('Introduce una temporada válida. Ejemplo: 2026/2027.')
-      return
-    }
-
-    const [inicio, fin] = temporada.split('/').map(Number)
-
-    if (fin !== inicio + 1) {
-      setErrorEquipo('La temporada debe tener dos años consecutivos.')
-      return
-    }
-
-    const nombreDuplicado = equipos.some(equipo =>
-      equipo.id !== equipoEditando?.id &&
-      equipo.nombre.toLowerCase() === nombre.toLowerCase() &&
-      equipo.temporada === temporada
-    )
-
-    if (nombreDuplicado) {
-      setErrorEquipo('Ya existe un equipo con ese nombre en esta temporada.')
-      return
-    }
-
-    const datosEquipo = {
-      nombre,
-      categoria: formularioEquipo.categoria,
-      temporada,
-      observaciones: formularioEquipo.observaciones.trim(),
-    }
-
-    if (equipoEditando) {
-      setEquipos(prev =>
-        prev.map(equipo =>
-          equipo.id === equipoEditando.id
-            ? { ...equipo, ...datosEquipo }
-            : equipo
-        )
-      )
-
-      setEquipoSeleccionado(prev =>
-        prev?.id === equipoEditando.id
-          ? { ...prev, ...datosEquipo }
-          : prev
-      )
-    } else {
-      setEquipos(prev => [
-        ...prev,
-        {
-          id: Date.now(),
-          ...datosEquipo,
-        },
-      ])
-    }
-
-    cerrarModalEquipo()
-  }
-
-  // ======================================================
-  // ELIMINAR EQUIPO
-  // ======================================================
-
-  const eliminarEquipo = equipo => {
-    const confirmar = window.confirm(
-      `¿Quieres eliminar el equipo ${equipo.nombre} de la temporada ${equipo.temporada}? Se eliminarán las inscripciones de sus jugadores en este equipo, pero no sus personas ni sus otras inscripciones.`
-    )
-
-    if (!confirmar) return
-
-    setEquipos(prev =>
-      prev.filter(item => item.id !== equipo.id)
-    )
-
-    setInscripciones(prev =>
-      prev.filter(inscripcion => inscripcion.equipoId !== equipo.id)
-    )
-
-    if (equipoSeleccionado?.id === equipo.id) {
-      setEquipoSeleccionado(null)
-    }
-  }
-
-  // ======================================================
-  // FORMULARIO DE JUGADORES
-  // ======================================================
-
   const actualizarCampoJugador = e => {
     const { name, value } = e.target
 
@@ -353,23 +341,169 @@ function Equipos() {
     setErrorJugador('')
   }
 
+  const temporadaPorId = id =>
+    temporadasBD.find(t => t.id === id)
+
+  // ======================================================
+  // FORMULARIO DE EQUIPOS
+  // ======================================================
+
+  const abrirModalEquipo = () => {
+    setEquipoEditando(null)
+
+    const temporadaActiva = temporadasBD.find(t => t.activa)
+
+    setFormularioEquipo({
+      ...formularioEquipoInicial,
+      temporadaId: temporadaActiva?.id || temporadasBD[0]?.id || '',
+    })
+
+    setErrorEquipo('')
+    setModalEquipoAbierto(true)
+  }
+
+  const abrirEdicionEquipo = equipo => {
+    setEquipoEditando(equipo)
+
+    setFormularioEquipo({
+      nombre: equipo.nombre,
+      categoria: equipo.categoria,
+      temporadaId: equipo.temporadaId,
+      observaciones: equipo.observaciones || '',
+    })
+
+    setErrorEquipo('')
+    setModalEquipoAbierto(true)
+  }
+
+  const cerrarModalEquipo = () => {
+    setModalEquipoAbierto(false)
+    setEquipoEditando(null)
+    setFormularioEquipo(formularioEquipoInicial)
+    setErrorEquipo('')
+  }
+
+  const guardarEquipo = async e => {
+    e.preventDefault()
+
+    const nombre = formularioEquipo.nombre.trim()
+    const temporadaId = formularioEquipo.temporadaId
+
+    if (!nombre) {
+      setErrorEquipo('Debes introducir el nombre del equipo.')
+      return
+    }
+
+    if (!formularioEquipo.categoria) {
+      setErrorEquipo('Debes seleccionar una categoría.')
+      return
+    }
+
+    if (!temporadaId) {
+      setErrorEquipo('Debes seleccionar una temporada.')
+      return
+    }
+
+    const temporada = temporadaPorId(temporadaId)
+
+    if (!temporada) {
+      setErrorEquipo('La temporada seleccionada no existe.')
+      return
+    }
+
+    const duplicado = equipos.some(equipo =>
+      equipo.id !== equipoEditando?.id &&
+      equipo.temporadaId === temporadaId &&
+      equipo.nombre.toLowerCase() === nombre.toLowerCase()
+    )
+
+    if (duplicado) {
+      setErrorEquipo('Ya existe un equipo con ese nombre en esta temporada.')
+      return
+    }
+
+    setGuardando(true)
+
+    try {
+      const datos = {
+        nombre,
+        categoria: formularioEquipo.categoria,
+        temporada_id: temporadaId,
+        observaciones: formularioEquipo.observaciones.trim() || null,
+      }
+
+      if (equipoEditando) {
+        const { error } = await supabase
+          .from('equipos')
+          .update(datos)
+          .eq('id', equipoEditando.id)
+
+        if (error) throw error
+      } else {
+        const { error } = await supabase
+          .from('equipos')
+          .insert(datos)
+
+        if (error) throw error
+      }
+
+      cerrarModalEquipo()
+      await cargarDatos()
+    } catch (error) {
+      console.error('Error guardando equipo:', error)
+      setErrorEquipo(error.message || 'No se pudo guardar el equipo.')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  // ======================================================
+  // ELIMINAR EQUIPO
+  // ======================================================
+
+  const eliminarEquipo = async equipo => {
+    const confirmar = window.confirm(
+      `¿Quieres eliminar el equipo ${equipo.nombre} de la temporada ${equipo.temporada}? Si tiene entrenamientos, partidos u otros registros relacionados, la base de datos puede impedir su eliminación para conservar el historial.`
+    )
+
+    if (!confirmar) return
+
+    setGuardando(true)
+    setErrorGeneral('')
+
+    try {
+      const { error } = await supabase
+        .from('equipos')
+        .delete()
+        .eq('id', equipo.id)
+
+      if (error) throw error
+
+      if (equipoSeleccionado?.id === equipo.id) {
+        setEquipoSeleccionado(null)
+      }
+
+      await cargarDatos()
+    } catch (error) {
+      console.error('Error eliminando equipo:', error)
+      setErrorGeneral(
+        `No se pudo eliminar el equipo. Es posible que tenga registros relacionados. ${error.message}`
+      )
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  // ======================================================
+  // FORMULARIO DE JUGADORES
+  // ======================================================
+
   const abrirModalJugador = () => {
     setInscripcionEditando(null)
     setModoJugador('nuevo')
 
     setFormularioJugador({
       ...formularioJugadorInicial,
-      tipo: inscripciones.some(inscripcion => {
-        const equipo = equipos.find(e => e.id === inscripcion.equipoId)
-
-        return (
-          equipo?.temporada === equipoSeleccionado?.temporada &&
-          inscripcion.personaId === Number(formularioJugador.personaId) &&
-          inscripcion.tipo === 'Principal'
-        )
-      })
-        ? 'Dobla'
-        : 'Principal',
     })
 
     setErrorJugador('')
@@ -377,12 +511,14 @@ function Equipos() {
   }
 
   const abrirEdicionJugador = inscripcion => {
+    const persona = personas.find(p => p.id === inscripcion.personaId)
+
     setInscripcionEditando(inscripcion)
     setModoJugador('existente')
 
     setFormularioJugador({
       personaId: String(inscripcion.personaId),
-      nombre: inscripcion.nombre,
+      nombre: persona ? nombreCompleto(persona) : inscripcion.nombre,
       dorsal: inscripcion.dorsal ?? '',
       posicion: inscripcion.posicion || 'Jugador de campo',
       estado: inscripcion.estado || 'Activo',
@@ -397,17 +533,16 @@ function Equipos() {
   const cerrarModalJugador = () => {
     setModalJugadorAbierto(false)
     setInscripcionEditando(null)
-    setFormularioJugador({ ...formularioJugadorInicial })
+    setFormularioJugador(formularioJugadorInicial)
     setErrorJugador('')
   }
 
-  // Personas que todavía no están inscritas en el equipo actual.
-
   const personasDisponibles = personas.filter(persona => {
-    const yaInscrito = inscripciones.some(inscripcion =>
-      inscripcion.personaId === persona.id &&
-      inscripcion.equipoId === equipoSeleccionado?.id &&
-      inscripcion.id !== inscripcionEditando?.id
+    const yaInscrito = inscripciones.some(item =>
+      item.personaId === persona.id &&
+      item.equipoId === equipoSeleccionado?.id &&
+      !item.fecha_baja &&
+      item.id !== inscripcionEditando?.id
     )
 
     return !yaInscrito
@@ -417,24 +552,19 @@ function Equipos() {
   // GUARDAR JUGADOR / INSCRIPCIÓN
   // ======================================================
 
-  const guardarJugador = e => {
+  const guardarJugador = async e => {
     e.preventDefault()
 
     if (!equipoSeleccionado) return
 
     const nombre = formularioJugador.nombre.trim()
-    const dorsalTexto = String(formularioJugador.dorsal).trim()
 
-    if (modoJugador === 'nuevo' && !nombre) {
+    if (!nombre) {
       setErrorJugador('Debes introducir el nombre del jugador.')
       return
     }
 
-    if (modoJugador === 'existente' && !formularioJugador.personaId) {
-      setErrorJugador('Debes seleccionar un jugador.')
-      return
-    }
-
+    const dorsalTexto = String(formularioJugador.dorsal).trim()
     let dorsal = null
 
     if (dorsalTexto !== '') {
@@ -445,10 +575,11 @@ function Equipos() {
         return
       }
 
-      const dorsalDuplicado = inscripciones.some(inscripcion =>
-        inscripcion.equipoId === equipoSeleccionado.id &&
-        inscripcion.dorsal === dorsal &&
-        inscripcion.id !== inscripcionEditando?.id
+      const dorsalDuplicado = inscripciones.some(item =>
+        item.equipoId === equipoSeleccionado.id &&
+        !item.fecha_baja &&
+        item.dorsal === dorsal &&
+        item.id !== inscripcionEditando?.id
       )
 
       if (dorsalDuplicado) {
@@ -457,169 +588,173 @@ function Equipos() {
       }
     }
 
-    let personaId
+    const temporadaId = equipoSeleccionado.temporadaId
+    let personaId = null
 
-    if (inscripcionEditando) {
+    if (modoJugador === 'existente' && !inscripcionEditando) {
+      personaId = formularioJugador.personaId
+
+      if (!personaId) {
+        setErrorJugador('Debes seleccionar un jugador.')
+        return
+      }
+    } else if (inscripcionEditando) {
       personaId = inscripcionEditando.personaId
-    } else if (modoJugador === 'nuevo') {
-      personaId = Date.now()
-    } else {
-      personaId = Number(formularioJugador.personaId)
     }
 
-    const temporada = equipoSeleccionado.temporada
+    setGuardando(true)
 
-    // Comprobar si el jugador ya tiene equipo principal en esa temporada.
+    try {
+      // Separar nombre y apellidos para guardarlos en sus columnas.
+      const partesNombre = nombre.split(/\s+/)
+      const nombreBD = partesNombre.shift()
+      const apellidosBD = partesNombre.join(' ')
 
-    const tieneOtroPrincipal = inscripciones.some(inscripcion => {
-      if (
-        inscripcion.personaId !== personaId ||
-        inscripcion.tipo !== 'Principal' ||
-        inscripcion.id === inscripcionEditando?.id
-      ) {
-        return false
+      // Crear o actualizar la ficha personal.
+      if (modoJugador === 'nuevo' && !inscripcionEditando) {
+        const { data, error } = await supabase
+          .from('jugadores')
+          .insert({
+            club_id: clubId,
+            nombre: nombreBD,
+            apellidos: apellidosBD || null,
+            activo: formularioJugador.estado === 'Activo',
+          })
+          .select()
+          .single()
+
+        if (error) throw error
+        personaId = data.id
+      } else if (inscripcionEditando) {
+        const { error } = await supabase
+          .from('jugadores')
+          .update({
+            nombre: nombreBD,
+            apellidos: apellidosBD || null,
+            activo: formularioJugador.estado === 'Activo',
+          })
+          .eq('id', personaId)
+
+        if (error) throw error
       }
 
-      const equipoInscrito = equipos.find(
-        equipo => equipo.id === inscripcion.equipoId
+      // Comprobar si ya existe otro equipo principal.
+      const otrosPrincipales = inscripciones.filter(item =>
+        item.personaId === personaId &&
+        item.temporadaId === temporadaId &&
+        item.tipo === 'Principal' &&
+        !item.fecha_baja &&
+        item.id !== inscripcionEditando?.id
       )
 
-      return equipoInscrito?.temporada === temporada
-    })
-
-    if (formularioJugador.tipo === 'Principal' && tieneOtroPrincipal) {
-      const confirmarCambio = window.confirm(
-        'Este jugador ya tiene otro equipo principal en esta temporada. ¿Quieres convertir su inscripción actual en equipo de doblaje y establecer este como principal?'
-      )
-
-      if (!confirmarCambio) return
-    }
-
-    // Crear persona nueva o actualizar nombre de la persona existente.
-
-    if (modoJugador === 'nuevo' && !inscripcionEditando) {
-      setPersonas(prev => [
-        ...prev,
-        {
-          id: personaId,
-          nombre,
-        },
-      ])
-    } else if (inscripcionEditando) {
-      setPersonas(prev =>
-        prev.map(persona =>
-          persona.id === personaId
-            ? { ...persona, nombre }
-            : persona
+      if (formularioJugador.tipo === 'Principal' && otrosPrincipales.length > 0) {
+        const confirmarCambio = window.confirm(
+          'Este jugador ya tiene otro equipo principal en esta temporada. ¿Quieres convertir su inscripción anterior en equipo de doblaje y establecer este como principal?'
         )
-      )
+
+        if (!confirmarCambio) {
+          throw new Error('Operación cancelada.')
+        }
+
+        for (const anterior of otrosPrincipales) {
+          const { error } = await supabase
+            .from('jugadores_equipos')
+            .update({ tipo: 'dobla' })
+            .eq('id', anterior.id)
+
+          if (error) throw error
+        }
+      }
+
+      const datosInscripcion = {
+        jugador_id: personaId,
+        equipo_id: equipoSeleccionado.id,
+        temporada_id: temporadaId,
+        dorsal,
+        posicion: formularioJugador.posicion,
+        tipo: tipoHaciaBD(formularioJugador.tipo),
+        fecha_baja: formularioJugador.estado === 'Activo' ? null : fechaHoy(),
+        observaciones: formularioJugador.observaciones.trim() || null,
+      }
+
+      if (inscripcionEditando) {
+        const { error } = await supabase
+          .from('jugadores_equipos')
+          .update(datosInscripcion)
+          .eq('id', inscripcionEditando.id)
+
+        if (error) throw error
+      } else {
+        const { error } = await supabase
+          .from('jugadores_equipos')
+          .insert(datosInscripcion)
+
+        if (error) throw error
+      }
+
+      cerrarModalJugador()
+      await cargarDatos()
+    } catch (error) {
+      console.error('Error guardando jugador:', error)
+
+      if (error.message !== 'Operación cancelada.') {
+        setErrorJugador(error.message || 'No se pudo guardar el jugador.')
+      } else {
+        setErrorJugador('No se han realizado cambios.')
+      }
+    } finally {
+      setGuardando(false)
     }
-
-    // Si este equipo pasa a ser principal, el anterior deja de serlo.
-
-    if (formularioJugador.tipo === 'Principal') {
-      setInscripciones(prev =>
-        prev.map(inscripcion => {
-          if (
-            inscripcion.personaId !== personaId ||
-            inscripcion.id === inscripcionEditando?.id ||
-            inscripcion.tipo !== 'Principal'
-          ) {
-            return inscripcion
-          }
-
-          const equipoInscrito = equipos.find(
-            equipo => equipo.id === inscripcion.equipoId
-          )
-
-          if (equipoInscrito?.temporada === temporada) {
-            return {
-              ...inscripcion,
-              tipo: 'Dobla',
-            }
-          }
-
-          return inscripcion
-        })
-      )
-    }
-
-    const datosInscripcion = {
-      personaId,
-      equipoId: equipoSeleccionado.id,
-      dorsal,
-      posicion: formularioJugador.posicion,
-      estado: formularioJugador.estado,
-      tipo: formularioJugador.tipo,
-      observaciones: formularioJugador.observaciones.trim(),
-    }
-
-    if (inscripcionEditando) {
-      setInscripciones(prev =>
-        prev.map(inscripcion =>
-          inscripcion.id === inscripcionEditando.id
-            ? { ...inscripcion, ...datosInscripcion }
-            : inscripcion
-        )
-      )
-    } else {
-      setInscripciones(prev => [
-        ...prev,
-        {
-          id: Date.now() + Math.random(),
-          ...datosInscripcion,
-        },
-      ])
-    }
-
-    cerrarModalJugador()
   }
 
   // ======================================================
-  // ELIMINAR INSCRIPCIÓN DE UN JUGADOR
+  // ELIMINAR INSCRIPCIÓN
   // ======================================================
 
-  const eliminarJugadorDelEquipo = inscripcion => {
+  const eliminarJugadorDelEquipo = async inscripcion => {
     const confirmar = window.confirm(
-      `¿Quieres quitar a ${inscripcion.nombre} de ${equipoSeleccionado.nombre}? El jugador seguirá existiendo y conservará sus inscripciones en otros equipos.`
+      `¿Quieres quitar a ${inscripcion.nombre} de ${equipoSeleccionado.nombre}? El jugador seguirá registrado y conservará sus otras inscripciones.`
     )
 
     if (!confirmar) return
 
-    const eraPrincipal = inscripcion.tipo === 'Principal'
-    const personaId = inscripcion.personaId
-    const temporada = equipoSeleccionado.temporada
+    setGuardando(true)
 
-    const restantes = inscripciones.filter(item =>
-      item.id !== inscripcion.id
-    )
+    try {
+      // Baja lógica: conserva el historial.
+      const { error } = await supabase
+        .from('jugadores_equipos')
+        .update({ fecha_baja: fechaHoy() })
+        .eq('id', inscripcion.id)
 
-    setInscripciones(restantes)
+      if (error) throw error
 
-    // Si se elimina el equipo principal, promocionar una de las
-    // otras inscripciones de esa persona en la misma temporada.
-
-    if (eraPrincipal) {
-      const otraInscripcion = restantes.find(item => {
-        if (item.personaId !== personaId) return false
-
-        const equipo = equipos.find(e => e.id === item.equipoId)
-
-        return (
-          equipo?.temporada === temporada &&
-          item.tipo === 'Dobla'
+      // Si era principal, promocionar otra inscripción activa.
+      if (inscripcion.tipo === 'Principal') {
+        const otraInscripcion = inscripciones.find(item =>
+          item.personaId === inscripcion.personaId &&
+          item.temporadaId === equipoSeleccionado.temporadaId &&
+          item.tipo === 'Dobla' &&
+          !item.fecha_baja &&
+          item.id !== inscripcion.id
         )
-      })
 
-      if (otraInscripcion) {
-        setInscripciones(prev =>
-          prev.map(item =>
-            item.id === otraInscripcion.id
-              ? { ...item, tipo: 'Principal' }
-              : item
-          )
-        )
+        if (otraInscripcion) {
+          const { error: promocionError } = await supabase
+            .from('jugadores_equipos')
+            .update({ tipo: 'principal' })
+            .eq('id', otraInscripcion.id)
+
+          if (promocionError) throw promocionError
+        }
       }
+
+      await cargarDatos()
+    } catch (error) {
+      console.error('Error dando de baja la inscripción:', error)
+      setErrorGeneral(error.message || 'No se pudo quitar al jugador.')
+    } finally {
+      setGuardando(false)
     }
   }
 
@@ -632,6 +767,22 @@ function Equipos() {
   }
 
   // ======================================================
+  // ESTADOS DE CARGA Y ERROR
+  // ======================================================
+
+  if (cargando) {
+    return (
+      <div className="teams-page">
+        <div className="training-empty">
+          <i className="bi bi-arrow-repeat"></i>
+          <h4>Cargando equipos...</h4>
+          <p>Estamos consultando los datos del club.</p>
+        </div>
+      </div>
+    )
+  }
+
+  // ======================================================
   // VISTA: DETALLE DEL EQUIPO
   // ======================================================
 
@@ -639,21 +790,29 @@ function Equipos() {
     return (
       <div className="teams-page">
 
+        {errorGeneral && (
+          <div className="training-form-error">
+            <i className="bi bi-exclamation-circle"></i>
+            {errorGeneral}
+          </div>
+        )}
+
         <div className="team-detail-page">
 
           <button
             type="button"
             className="team-back-button"
-            onClick={() => setEquipoSeleccionado(null)}
+            onClick={() => {
+              setEquipoSeleccionado(null)
+              setJugadorSeleccionado(null)
+              setErrorGeneral('')
+            }}
           >
             <i className="bi bi-arrow-left"></i>
             Volver a equipos
           </button>
 
-          {/* CABECERA */}
-
           <div className="team-detail-heading">
-
             <div className="team-detail-icon">
               <i className="bi bi-shield-check"></i>
             </div>
@@ -662,17 +821,10 @@ function Equipos() {
               <span className="page-eyebrow">
                 EQUIPO · {equipoSeleccionado.temporada}
               </span>
-
               <h2>{equipoSeleccionado.nombre}</h2>
-
-              <p>
-                Categoría {equipoSeleccionado.categoria}
-              </p>
+              <p>Categoría {equipoSeleccionado.categoria}</p>
             </div>
-
           </div>
-
-          {/* ESTADÍSTICAS */}
 
           <div className="team-detail-stats">
 
@@ -710,17 +862,12 @@ function Equipos() {
 
           </div>
 
-          {/* PLANTILLA */}
-
           <section className="players-team-section">
 
             <div className="players-team-heading">
-
               <div>
                 <h3>Plantilla del equipo</h3>
-                <p>
-                  Administra los jugadores y sus inscripciones.
-                </p>
+                <p>Administra los jugadores y sus inscripciones.</p>
               </div>
 
               <button
@@ -731,7 +878,6 @@ function Equipos() {
                 <i className="bi bi-person-plus"></i>
                 Añadir jugador
               </button>
-
             </div>
 
             <div className="players-team-summary">
@@ -744,9 +890,7 @@ function Equipos() {
             {inscripcionesDelEquipo.length > 0 ? (
 
               <div className="players-table-container">
-
                 <table className="players-team-table">
-
                   <thead>
                     <tr>
                       <th>Dorsal</th>
@@ -760,11 +904,8 @@ function Equipos() {
                   </thead>
 
                   <tbody>
-
                     {inscripcionesDelEquipo.map(inscripcion => (
-
                       <tr key={inscripcion.id}>
-
                         <td>
                           <span className="player-shirt-number">
                             {inscripcion.dorsal ?? '—'}
@@ -787,37 +928,28 @@ function Equipos() {
                           </div>
                         </td>
 
-                        <td>
-                          {inscripcion.posicion}
-                        </td>
+                        <td>{inscripcion.posicion}</td>
 
                         <td>
-                          <span className={`player-enrollment ${inscripcion.tipo === 'Principal'
-                            ? 'primary'
-                            : 'doubling'
-                            }`}>
-                            {inscripcion.tipo === 'Principal'
-                              ? 'Principal'
-                              : 'Dobla'}
+                          <span className={`player-enrollment ${
+                            inscripcion.tipo === 'Principal' ? 'primary' : 'doubling'
+                          }`}>
+                            {inscripcion.tipo}
                           </span>
                         </td>
 
                         <td>
-                          <span className={`player-status ${inscripcion.estado === 'Activo'
-                            ? 'active'
-                            : 'inactive'
-                            }`}>
-                            {inscripcion.estado}
+                          <span className={`player-status ${
+                            inscripcion.jugadorActivo ? 'active' : 'inactive'
+                          }`}>
+                            {inscripcion.jugadorActivo ? 'Activo' : 'Inactivo'}
                           </span>
                         </td>
 
-                        <td>
-                          {inscripcion.observaciones || '—'}
-                        </td>
+                        <td>{inscripcion.observaciones || '—'}</td>
 
                         <td>
                           <div className="player-actions">
-
                             <button
                               type="button"
                               title="Modificar jugador"
@@ -829,23 +961,18 @@ function Equipos() {
                             <button
                               type="button"
                               className="player-delete-button"
-                              title="Eliminar del equipo"
+                              title="Dar de baja del equipo"
                               onClick={() => eliminarJugadorDelEquipo(inscripcion)}
+                              disabled={guardando}
                             >
                               <i className="bi bi-trash3"></i>
                             </button>
-
                           </div>
                         </td>
-
                       </tr>
-
                     ))}
-
                   </tbody>
-
                 </table>
-
               </div>
 
             ) : (
@@ -853,9 +980,7 @@ function Equipos() {
               <div className="training-empty">
                 <i className="bi bi-people"></i>
                 <h4>Este equipo todavía no tiene jugadores</h4>
-                <p>
-                  Añade jugadores para empezar a gestionar esta plantilla.
-                </p>
+                <p>Añade jugadores para empezar a gestionar esta plantilla.</p>
 
                 <button
                   type="button"
@@ -871,8 +996,6 @@ function Equipos() {
 
           </section>
 
-          {/* OBSERVACIONES */}
-
           {equipoSeleccionado.observaciones && (
             <section className="team-detail-observations">
               <h3>Observaciones del equipo</h3>
@@ -882,35 +1005,23 @@ function Equipos() {
 
         </div>
 
-        {/* ============================================== */}
         {/* MODAL DE JUGADORES */}
-        {/* ============================================== */}
 
         {modalJugadorAbierto && (
-
           <div
             className="training-modal-overlay"
             onClick={cerrarModalJugador}
           >
-
             <div
               className="training-modal"
               onClick={e => e.stopPropagation()}
             >
-
               <div className="training-modal-header">
-
                 <div>
-                  <span className="page-eyebrow">
-                    GESTIÓN DE JUGADORES
-                  </span>
-
+                  <span className="page-eyebrow">GESTIÓN DE JUGADORES</span>
                   <h2>
-                    {inscripcionEditando
-                      ? 'Modificar jugador'
-                      : 'Añadir jugador'}
+                    {inscripcionEditando ? 'Modificar jugador' : 'Añadir jugador'}
                   </h2>
-
                   <p>
                     Equipo {equipoSeleccionado.nombre} · {equipoSeleccionado.temporada}
                   </p>
@@ -924,11 +1035,9 @@ function Equipos() {
                 >
                   <i className="bi bi-x-lg"></i>
                 </button>
-
               </div>
 
               <form onSubmit={guardarJugador}>
-
                 <div className="training-form-content">
 
                   {!inscripcionEditando && (
@@ -936,15 +1045,12 @@ function Equipos() {
                       <h3>Tipo de incorporación</h3>
 
                       <div className="player-mode-selector">
-
                         <button
                           type="button"
                           className={modoJugador === 'nuevo' ? 'selected' : ''}
                           onClick={() => {
                             setModoJugador('nuevo')
-                            setFormularioJugador({
-                              ...formularioJugadorInicial,
-                            })
+                            setFormularioJugador(formularioJugadorInicial)
                             setErrorJugador('')
                           }}
                         >
@@ -969,7 +1075,6 @@ function Equipos() {
                           <strong>Ya existe</strong>
                           <small>Incorporar a alguien registrado.</small>
                         </button>
-
                       </div>
                     </>
                   )}
@@ -977,13 +1082,8 @@ function Equipos() {
                   <h3>Datos personales</h3>
 
                   {modoJugador === 'nuevo' || inscripcionEditando ? (
-
                     <div className="training-form-group">
-
-                      <label htmlFor="jugadorNombre">
-                        Nombre completo *
-                      </label>
-
+                      <label htmlFor="jugadorNombre">Nombre y apellidos *</label>
                       <input
                         id="jugadorNombre"
                         type="text"
@@ -994,48 +1094,33 @@ function Equipos() {
                         maxLength={100}
                         required
                       />
-
-                      {inscripcionEditando && (
-                        <small>
-                          El cambio de nombre se aplicará a todas las inscripciones de esta persona.
-                        </small>
-                      )}
-
+                      <small>
+                        Se guardará el nombre y los apellidos por separado.
+                      </small>
                     </div>
-
                   ) : (
-
                     <div className="training-form-group">
-
-                      <label htmlFor="jugadorExistente">
-                        Seleccionar jugador *
-                      </label>
-
+                      <label htmlFor="jugadorExistente">Seleccionar jugador *</label>
                       <select
                         id="jugadorExistente"
                         name="personaId"
                         value={formularioJugador.personaId}
                         onChange={e => {
                           const persona = personas.find(
-                            p => p.id === Number(e.target.value)
+                            p => p.id === e.target.value
                           )
 
-                          const tienePrincipal = inscripciones.some(inscripcion => {
-                            const equipo = equipos.find(
-                              item => item.id === inscripcion.equipoId
-                            )
-
-                            return (
-                              inscripcion.personaId === Number(e.target.value) &&
-                              equipo?.temporada === equipoSeleccionado.temporada &&
-                              inscripcion.tipo === 'Principal'
-                            )
-                          })
+                          const tienePrincipal = inscripciones.some(item =>
+                            item.personaId === e.target.value &&
+                            item.temporadaId === equipoSeleccionado.temporadaId &&
+                            item.tipo === 'Principal' &&
+                            !item.fecha_baja
+                          )
 
                           setFormularioJugador(prev => ({
                             ...prev,
                             personaId: e.target.value,
-                            nombre: persona?.nombre || '',
+                            nombre: persona ? nombreCompleto(persona) : '',
                             tipo: tienePrincipal ? 'Dobla' : 'Principal',
                           }))
 
@@ -1044,13 +1129,11 @@ function Equipos() {
                         required
                       >
                         <option value="">Selecciona un jugador</option>
-
                         {personasDisponibles.map(persona => (
                           <option key={persona.id} value={persona.id}>
-                            {persona.nombre}
+                            {nombreCompleto(persona)}
                           </option>
                         ))}
-
                       </select>
 
                       {personasDisponibles.length === 0 && (
@@ -1058,21 +1141,14 @@ function Equipos() {
                           No hay más jugadores disponibles para incorporar a este equipo.
                         </small>
                       )}
-
                     </div>
-
                   )}
 
                   <h3>Datos deportivos</h3>
 
                   <div className="training-form-row">
-
                     <div className="training-form-group">
-
-                      <label htmlFor="jugadorDorsal">
-                        Dorsal
-                      </label>
-
+                      <label htmlFor="jugadorDorsal">Dorsal</label>
                       <input
                         id="jugadorDorsal"
                         type="number"
@@ -1083,19 +1159,11 @@ function Equipos() {
                         value={formularioJugador.dorsal}
                         onChange={actualizarCampoJugador}
                       />
-
-                      <small>
-                        El dorsal es independiente en cada equipo.
-                      </small>
-
+                      <small>El dorsal es independiente en cada equipo.</small>
                     </div>
 
                     <div className="training-form-group">
-
-                      <label htmlFor="jugadorPosicion">
-                        Posición
-                      </label>
-
+                      <label htmlFor="jugadorPosicion">Posición</label>
                       <select
                         id="jugadorPosicion"
                         name="posicion"
@@ -1108,17 +1176,11 @@ function Equipos() {
                           </option>
                         ))}
                       </select>
-
                     </div>
-
                   </div>
 
                   <div className="training-form-group">
-
-                    <label htmlFor="jugadorTipo">
-                      Tipo de inscripción *
-                    </label>
-
+                    <label htmlFor="jugadorTipo">Tipo de inscripción *</label>
                     <select
                       id="jugadorTipo"
                       name="tipo"
@@ -1128,19 +1190,13 @@ function Equipos() {
                       <option value="Principal">Equipo principal</option>
                       <option value="Dobla">Equipo donde dobla</option>
                     </select>
-
                     <small>
                       Solo puede existir un equipo principal por jugador y temporada.
                     </small>
-
                   </div>
 
                   <div className="training-form-group">
-
-                    <label htmlFor="jugadorEstado">
-                      Estado
-                    </label>
-
+                    <label htmlFor="jugadorEstado">Estado</label>
                     <select
                       id="jugadorEstado"
                       name="estado"
@@ -1150,15 +1206,10 @@ function Equipos() {
                       <option value="Activo">Activo</option>
                       <option value="Inactivo">Inactivo</option>
                     </select>
-
                   </div>
 
                   <div className="training-form-group">
-
-                    <label htmlFor="jugadorObservaciones">
-                      Observaciones
-                    </label>
-
+                    <label htmlFor="jugadorObservaciones">Observaciones</label>
                     <textarea
                       id="jugadorObservaciones"
                       name="observaciones"
@@ -1167,7 +1218,6 @@ function Equipos() {
                       onChange={actualizarCampoJugador}
                       rows="3"
                     />
-
                   </div>
 
                   {errorJugador && (
@@ -1176,15 +1226,14 @@ function Equipos() {
                       {errorJugador}
                     </div>
                   )}
-
                 </div>
 
                 <div className="training-modal-footer">
-
                   <button
                     type="button"
                     className="training-cancel-button"
                     onClick={cerrarModalJugador}
+                    disabled={guardando}
                   >
                     Cancelar
                   </button>
@@ -1193,30 +1242,26 @@ function Equipos() {
                     type="submit"
                     className="training-save-button"
                     disabled={
-                      modoJugador === 'existente' &&
-                      !inscripcionEditando &&
-                      personasDisponibles.length === 0
+                      guardando ||
+                      (
+                        modoJugador === 'existente' &&
+                        !inscripcionEditando &&
+                        personasDisponibles.length === 0
+                      )
                     }
                   >
                     <i className="bi bi-check-lg"></i>
-                    {inscripcionEditando
-                      ? 'Guardar cambios'
-                      : 'Añadir jugador'}
+                    {guardando ? 'Guardando...' : (
+                      inscripcionEditando ? 'Guardar cambios' : 'Añadir jugador'
+                    )}
                   </button>
-
                 </div>
-
               </form>
-
             </div>
-
           </div>
-
         )}
 
-        {/* ============================================== */}
-        {/* FICHA INDIVIDUAL DEL JUGADOR */}
-        {/* ============================================== */}
+        {/* FICHA INDIVIDUAL */}
 
         {jugadorSeleccionado && (
           <FichaJugador
@@ -1239,10 +1284,21 @@ function Equipos() {
   return (
     <div className="teams-page">
 
-      {/* CABECERA */}
+      {errorGeneral && (
+        <div className="training-form-error">
+          <i className="bi bi-exclamation-circle"></i>
+          {errorGeneral}
+          <button
+            type="button"
+            onClick={() => setErrorGeneral('')}
+            aria-label="Cerrar aviso"
+          >
+            <i className="bi bi-x-lg"></i>
+          </button>
+        </div>
+      )}
 
       <div className="trainings-heading">
-
         <div>
           <span className="page-eyebrow">GESTIÓN DEPORTIVA</span>
           <h2>Equipos</h2>
@@ -1253,22 +1309,18 @@ function Equipos() {
           type="button"
           className="training-create-button"
           onClick={abrirModalEquipo}
+          disabled={temporadasBD.length === 0}
         >
           <i className="bi bi-plus-lg"></i>
           Añadir equipo
         </button>
-
       </div>
 
-      {/* ESTADÍSTICAS */}
-
       <div className="training-stats">
-
         <div className="training-stat-card">
           <div className="training-stat-icon blue">
             <i className="bi bi-shield-check"></i>
           </div>
-
           <div>
             <span>Total de equipos</span>
             <strong>{totalEquipos}</strong>
@@ -1279,7 +1331,6 @@ function Equipos() {
           <div className="training-stat-icon green">
             <i className="bi bi-calendar-check"></i>
           </div>
-
           <div>
             <span>Equipos temporada actual</span>
             <strong>{equiposTemporadaActual}</strong>
@@ -1290,7 +1341,6 @@ function Equipos() {
           <div className="training-stat-icon orange">
             <i className="bi bi-tags"></i>
           </div>
-
           <div>
             <span>Categorías registradas</span>
             <strong>{categoriasRegistradas}</strong>
@@ -1301,21 +1351,15 @@ function Equipos() {
           <div className="training-stat-icon purple">
             <i className="bi bi-people"></i>
           </div>
-
           <div>
             <span>Personas registradas</span>
             <strong>{totalPersonas}</strong>
           </div>
         </div>
-
       </div>
 
-      {/* LISTADO DE EQUIPOS */}
-
       <section className="training-list-section">
-
         <div className="training-list-heading">
-
           <div>
             <h3>Listado de equipos</h3>
             <p>Consulta y administra los equipos del club.</p>
@@ -1324,16 +1368,11 @@ function Equipos() {
           <span className="training-count">
             {equiposFiltrados.length} equipos
           </span>
-
         </div>
 
-        {/* FILTROS */}
-
         <div className="training-filters">
-
           <div className="training-search">
             <i className="bi bi-search"></i>
-
             <input
               type="text"
               placeholder="Buscar equipo o categoría..."
@@ -1347,31 +1386,30 @@ function Equipos() {
             onChange={e => setFiltroTemporada(e.target.value)}
           >
             <option value="Todas">Todas las temporadas</option>
-
             {temporadas.map(temporada => (
               <option key={temporada} value={temporada}>
                 {temporada}
               </option>
             ))}
-
           </select>
-
         </div>
 
-        {/* TARJETAS */}
-
-        {equiposFiltrados.length > 0 ? (
-
+        {temporadasBD.length === 0 ? (
+          <div className="training-empty">
+            <i className="bi bi-calendar-x"></i>
+            <h4>No hay temporadas registradas</h4>
+            <p>
+              Antes de crear equipos debes tener al menos una temporada en el club.
+            </p>
+          </div>
+        ) : equiposFiltrados.length > 0 ? (
           <div className="teams-grid">
-
             {equiposFiltrados.map(equipo => {
-
-              const totalJugadores = inscripciones.filter(
-                inscripcion => inscripcion.equipoId === equipo.id
+              const totalJugadores = inscripciones.filter(item =>
+                item.equipoId === equipo.id && !item.fecha_baja
               ).length
 
               return (
-
                 <article
                   className="team-card"
                   key={equipo.id}
@@ -1385,15 +1423,12 @@ function Equipos() {
                   role="button"
                   tabIndex={0}
                 >
-
                   <div className="team-card-header">
-
                     <div className="team-card-icon">
                       <i className="bi bi-shield-check"></i>
                     </div>
 
                     <div className="team-card-actions">
-
                       <button
                         type="button"
                         title="Editar equipo"
@@ -1413,20 +1448,15 @@ function Equipos() {
                           e.stopPropagation()
                           eliminarEquipo(equipo)
                         }}
+                        disabled={guardando}
                       >
                         <i className="bi bi-trash3"></i>
                       </button>
-
                     </div>
-
                   </div>
 
                   <div className="team-card-content">
-
-                    <span className="team-category">
-                      {equipo.categoria}
-                    </span>
-
+                    <span className="team-category">{equipo.categoria}</span>
                     <h3>{equipo.nombre}</h3>
 
                     <div className="team-card-season">
@@ -1439,11 +1469,9 @@ function Equipos() {
                         {equipo.observaciones}
                       </p>
                     )}
-
                   </div>
 
                   <div className="team-card-footer">
-
                     <span>
                       <i className="bi bi-people"></i>
                       {totalJugadores} jugadores
@@ -1452,24 +1480,16 @@ function Equipos() {
                     <span className="team-active-label">
                       Ver plantilla <i className="bi bi-arrow-right"></i>
                     </span>
-
                   </div>
-
                 </article>
-
               )
             })}
-
           </div>
-
         ) : (
-
           <div className="training-empty">
             <i className="bi bi-shield-x"></i>
             <h4>No se han encontrado equipos</h4>
-            <p>
-              No hay equipos que coincidan con los filtros seleccionados.
-            </p>
+            <p>No hay equipos que coincidan con los filtros seleccionados.</p>
 
             <button
               type="button"
@@ -1480,38 +1500,24 @@ function Equipos() {
               Añadir equipo
             </button>
           </div>
-
         )}
-
       </section>
 
-      {/* ================================================== */}
       {/* MODAL DE EQUIPOS */}
-      {/* ================================================== */}
 
       {modalEquipoAbierto && (
-
         <div
           className="training-modal-overlay"
           onClick={cerrarModalEquipo}
         >
-
           <div
             className="training-modal"
             onClick={e => e.stopPropagation()}
           >
-
             <div className="training-modal-header">
-
               <div>
-                <span className="page-eyebrow">
-                  GESTIÓN DEPORTIVA
-                </span>
-
-                <h2>
-                  {equipoEditando ? 'Editar equipo' : 'Nuevo equipo'}
-                </h2>
-
+                <span className="page-eyebrow">GESTIÓN DEPORTIVA</span>
+                <h2>{equipoEditando ? 'Editar equipo' : 'Nuevo equipo'}</h2>
                 <p>
                   {equipoEditando
                     ? 'Modifica la información del equipo.'
@@ -1527,21 +1533,14 @@ function Equipos() {
               >
                 <i className="bi bi-x-lg"></i>
               </button>
-
             </div>
 
             <form onSubmit={guardarEquipo}>
-
               <div className="training-form-content">
-
                 <h3>Información del equipo</h3>
 
                 <div className="training-form-group">
-
-                  <label htmlFor="equipoNombre">
-                    Nombre del equipo *
-                  </label>
-
+                  <label htmlFor="equipoNombre">Nombre del equipo *</label>
                   <input
                     id="equipoNombre"
                     type="text"
@@ -1552,15 +1551,10 @@ function Equipos() {
                     maxLength={60}
                     required
                   />
-
                 </div>
 
                 <div className="training-form-group">
-
-                  <label htmlFor="equipoCategoria">
-                    Categoría *
-                  </label>
-
+                  <label htmlFor="equipoCategoria">Categoría *</label>
                   <select
                     id="equipoCategoria"
                     name="categoria"
@@ -1569,47 +1563,38 @@ function Equipos() {
                     required
                   >
                     <option value="">Selecciona una categoría</option>
-
                     {categoriasDisponibles.map(categoria => (
                       <option key={categoria} value={categoria}>
                         {categoria}
                       </option>
                     ))}
-
                   </select>
-
                 </div>
 
                 <div className="training-form-group">
-
-                  <label htmlFor="equipoTemporada">
-                    Temporada *
-                  </label>
-
-                  <input
+                  <label htmlFor="equipoTemporada">Temporada *</label>
+                  <select
                     id="equipoTemporada"
-                    type="text"
-                    name="temporada"
-                    placeholder="2026/2027"
-                    value={formularioEquipo.temporada}
+                    name="temporadaId"
+                    value={formularioEquipo.temporadaId}
                     onChange={actualizarCampoEquipo}
-                    pattern="[0-9]{4}/[0-9]{4}"
-                    title="Utiliza el formato 2026/2027"
                     required
-                  />
-
+                  >
+                    <option value="">Selecciona una temporada</option>
+                    {temporadasBD.map(temporada => (
+                      <option key={temporada.id} value={temporada.id}>
+                        {temporada.nombre}
+                        {temporada.activa ? ' (Activa)' : ''}
+                      </option>
+                    ))}
+                  </select>
                   <small>
-                    Ejemplo: 2026/2027.
+                    Las temporadas se administran desde la base de datos del club.
                   </small>
-
                 </div>
 
                 <div className="training-form-group">
-
-                  <label htmlFor="equipoObservaciones">
-                    Observaciones
-                  </label>
-
+                  <label htmlFor="equipoObservaciones">Observaciones</label>
                   <textarea
                     id="equipoObservaciones"
                     name="observaciones"
@@ -1618,7 +1603,6 @@ function Equipos() {
                     onChange={actualizarCampoEquipo}
                     rows="3"
                   />
-
                 </div>
 
                 {errorEquipo && (
@@ -1627,15 +1611,14 @@ function Equipos() {
                     {errorEquipo}
                   </div>
                 )}
-
               </div>
 
               <div className="training-modal-footer">
-
                 <button
                   type="button"
                   className="training-cancel-button"
                   onClick={cerrarModalEquipo}
+                  disabled={guardando}
                 >
                   Cancelar
                 </button>
@@ -1643,22 +1626,19 @@ function Equipos() {
                 <button
                   type="submit"
                   className="training-save-button"
+                  disabled={guardando}
                 >
                   <i className="bi bi-check-lg"></i>
-
-                  {equipoEditando
-                    ? 'Guardar cambios'
-                    : 'Crear equipo'}
+                  {guardando
+                    ? 'Guardando...'
+                    : equipoEditando
+                      ? 'Guardar cambios'
+                      : 'Crear equipo'}
                 </button>
-
               </div>
-
             </form>
-
           </div>
-
         </div>
-
       )}
 
     </div>
